@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Arquetipos de Marca · Blumaa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:    #2642FF;
+    --yellow:  #FFF3C4;
+    --orange:  #FF8231;
+    --pink:    #FF62A1;
+    --pool:    #B6ECFF;
+    --crema:   #FFF7EE;
+    --cafe:    #452925;
+    --dark:    #231F20;
+    --mid:     #6B6460;
+    --muted:   #A09890;
+    --border:  #E4DDD6;
+  }
+
+  body {
+    font-family: 'DM Sans', -apple-system, sans-serif;
+    background: var(--blue);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .container {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 680px;
+    width: 100%;
+    padding: 2.75rem 3rem;
+    box-shadow: 0 2px 32px rgba(38,66,255,0.07);
+  }
+
+  /* Brand header */
+  .brand {
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo-star { width: 28px; height: 28px; flex-shrink: 0; }
+  .brand-wordmark {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--blue);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .brand-divider {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    color: var(--border);
+    letter-spacing: 0;
+  }
+  .brand-subtext {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .brand-star { color: var(--orange); font-size: 14px; }
+
+  /* Intro star SVG */
+  .intro-star-svg { width: 52px; height: 52px; display: block; margin-bottom: 1.25rem; }
+
+  /* Result star SVG */
+  .result-star-svg { width: 40px; height: 40px; display: block; margin-bottom: 0.75rem; }
+
+  /* Progress */
+  .progress-wrap { height: 4px; background: var(--pool); border-radius: 2px; margin-bottom: 1.75rem; opacity: 0.6; }
+  .progress-bar  { height: 4px; background: var(--blue); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* Question label */
+  .q-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Ambientación / marco sentence, shown before the question */
+  .q-intro {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-bottom: 0.85rem;
+  }
+
+  /* Question text */
+  .q-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    line-height: 1.35;
+    margin-bottom: 1.75rem;
+    color: var(--blue);
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--crema);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    width: 100%;
+    line-height: 1.4;
+  }
+  .option-btn:hover { background: var(--yellow); border-color: var(--orange); }
+  .option-btn.selected { background: #EEF1FF; border: 2px solid var(--blue); color: #1a2d99; }
+
+  /* Options with a per-option image (Q13/Q14 look & feel) */
+  .options.options-visual { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+  .option-btn.has-image {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    flex: 1 1 calc(50% - 6px);
+    min-width: 150px;
+  }
+  .option-btn.has-image .option-img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+  }
+  .option-btn.has-image .option-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  .option-btn.has-image .radio-circle { margin-top: 0; }
+
+  .radio-circle {
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .option-btn.selected .radio-circle { background: var(--blue); border-color: var(--blue); }
+  .checkmark { display: none; width: 5px; height: 10px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg) translate(-1px,-2px); }
+  .option-btn.selected .checkmark { display: block; }
+  .option-label { flex: 1; }
+
+  /* Navigation */
+  .nav-row { display: flex; align-items: center; justify-content: flex-end; margin-top: 2rem; gap: 10px; }
+  .hint { font-size: 13px; color: var(--muted); margin-right: auto; font-style: italic; }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--cafe);
+    border: 1.5px solid var(--blue);
+    border-radius: 99px;
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #FFE88C; transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--border); color: var(--muted); border-color: var(--border); cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--mid);
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    padding: 12px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { background: var(--crema); border-color: var(--blue); color: var(--blue); }
+
+  .intro-name-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* Intro screen */
+  .result-star { display: none; } /* reemplazado por SVG */
+  .intro-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--blue);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+  .intro-sub {
+    font-size: 15px;
+    color: var(--mid);
+    line-height: 1.6;
+    margin-bottom: 1.75rem;
+  }
+  .brand-input-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .brand-input {
+    width: 100%;
+    font-family: 'Instrument Serif', serif;
+    font-size: 19px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--crema);
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .brand-input:focus { border-color: var(--blue); background: #fff; }
+  .brand-input::placeholder { color: var(--muted); font-style: italic; }
+  .intro-tip {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 0.75rem;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* Sending screen */
+  .sending-overlay { display: none; text-align: center; padding: 4rem 1rem; }
+  .sending-overlay.active { display: block; }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--pool);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1.25rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-text { font-family: 'Instrument Serif', serif; font-size: 18px; color: var(--mid); }
+
+
+  .result-hero { width: 100%; height: 260px; border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; background-size: cover; background-position: center; background-repeat: no-repeat; }
+  .result-section-header { font-family: 'Roboto Mono', monospace; font-size: 10px; color: var(--blue); text-transform: uppercase; letter-spacing: 0.08em; margin: 1.75rem 0 10px; }
+  .result-keywords { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.25rem; }
+  .result-keyword { background: var(--pool); color: #0d3a5c; font-size: 13px; padding: 5px 14px; border-radius: 99px; font-family: 'DM Sans', sans-serif; }
+  .result-connection { font-size: 15px; color: var(--mid); line-height: 1.65; padding: 16px 20px; background: var(--crema); border-radius: 8px; border-left: 3px solid var(--blue); border-top-left-radius: 0; border-bottom-left-radius: 0; margin-bottom: 0.25rem; }
+  .result-deep-box { background: var(--yellow); border-radius: 8px; padding: 16px 20px; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 10px; }
+  .result-deep-box .result-deep-item { font-size: 14px; color: var(--dark); line-height: 1.45; padding-left: 20px; position: relative; }
+  .result-deep-box .result-deep-item::before { content: '✦'; position: absolute; left: 0; top: 2px; color: var(--blue); font-size: 10px; }
+
+
+  .result-actions { display: flex; gap: 12px; margin-top: 1.25rem; flex-wrap: wrap; }
+  .result-actions .btn-primary, .result-actions .btn-secondary { flex: 1; min-width: 140px; text-align: center; }
+  .email-status { font-size: 13px; margin-top: 10px; padding: 10px 14px; border-radius: 8px; display: none; font-family: 'DM Sans', sans-serif; }
+  .email-status.ok  { background: #e6f4ea; color: #1a6e35; display: block; }
+  .email-status.err { background: #fdecea; color: #b3261e; display: block; }
+  @media print {
+    body { background: #fff !important; }
+    .screen { display: none !important; }
+    #screen-result { display: block !important; }
+    #saved-banner, .nav-row, .result-actions, .email-status { display: none !important; }
+    .card { box-shadow: none; border: none; max-width: 100%; }
+    .result-hero { height: 200px; }
+  }
+
+
+  .quiz-footer { text-align: center; padding: 28px 20px 36px; }
+  .quiz-footer a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; font-family: 'DM Sans', sans-serif; transition: color 0.15s; }
+  .quiz-footer a:hover { color: #fff; }
+  .footer-instagram { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+  .footer-email { display: block; margin-top: 4px; font-size: 12px; color: rgba(255,255,255,0.5); font-family: 'Roboto Mono', monospace; }
+  .footer-email:hover { color: rgba(255,255,255,0.85); }
+
+
+  .brands-logos { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 10px; }
+  .brand-logo-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .brand-logo-img { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: #fff; border: 1px solid var(--border); padding: 6px; box-sizing: border-box; }
+  .brand-logo-name { font-size: 9px; color: var(--muted); font-family: 'Roboto Mono', monospace; text-align: center; max-width: 60px; line-height: 1.3; }
+
+
+  .result-icons-row { display:flex; gap:16px; margin-bottom:0.25rem; flex-wrap:wrap; }
+  .result-icon-item { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .result-icon-img { width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid #2642FF; }
+  .result-icon-name { font-size:10px; color:var(--muted); font-family:'Roboto Mono',monospace; text-align:center; max-width:70px; line-height:1.3; }
+  .result-feel { background:#B6ECFF; border-radius:10px; padding:14px 18px; margin-bottom:0.25rem; }
+  .result-feel-value { font-size:15px; color:#0d3a5c; font-family:'DM Sans',sans-serif; font-weight:700; margin:0; }
+
+  /* Results */
+  .result-star {
+    font-size: 28px;
+    color: var(--orange);
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+  .result-badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--cafe);
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 5px 14px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .result-archetype {
+    font-family: 'Instrument Serif', serif;
+    font-size: 38px;
+    font-weight: 400;
+    color: var(--blue);
+    margin-bottom: 4px;
+    line-height: 1.15;
+  }
+  .result-aka {
+    font-size: 14px;
+    color: var(--orange);
+    margin-bottom: 1.25rem;
+  }
+  .result-tagline {
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--pink);
+    border-left: 3px solid var(--pink);
+    padding-left: 14px;
+    margin-bottom: 1.5rem;
+    line-height: 1.35;
+  }
+  .result-desc {
+    font-size: 15px;
+    color: var(--mid);
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .result-field {
+    background: var(--crema);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .result-field-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+  .result-field-value { font-size: 14px; color: var(--dark); line-height: 1.4; }
+  .result-field.full { grid-column: 1 / -1; }
+  .result-field.yellow { background: var(--yellow); }
+
+  .runner-up {
+    background: var(--crema);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 1.25rem;
+  }
+  .runner-up-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+  .runner-up-name { font-size: 15px; font-weight: 700; color: var(--orange); }
+
+  .score-section { margin-bottom: 1.5rem; }
+  .score-section-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 12px;
+  }
+  .score-row-item { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 7px; }
+  .score-name { min-width: 100px; color: var(--mid); }
+  .score-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; }
+  .score-fill { height: 5px; background: var(--blue); border-radius: 3px; }
+  .score-num { min-width: 24px; text-align: right; color: var(--muted); font-size: 12px; }
+
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  /* Saved banner */
+  .saved-banner {
+    background: #f0faf5;
+    border: 1px solid #b6e6d0;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .saved-icon { width: 28px; height: 28px; background: #0d6e46; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .saved-icon svg { width: 14px; height: 14px; }
+  .saved-text h4 { font-size: 14px; font-weight: 600; color: #0d6e46; margin-bottom: 2px; }
+  .saved-text p { font-size: 13px; color: var(--mid); }
+  .saved-banner.error { background: #fff5f5; border-color: #fbb; }
+  .saved-banner.error .saved-icon { background: #e24b4a; }
+  .saved-banner.error .saved-text h4 { color: #a32d2d; }
+
+  /* Screen control */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  @media (max-width: 560px) {
+    .container { padding: 1.75rem 1.5rem; }
+    .intro-title { font-size: 26px; }
+    .q-text { font-size: 19px; }
+    .result-grid { grid-template-columns: 1fr; }
+    .result-archetype { font-size: 30px; }
+  }
+</style>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXUAAAFzCAYAAADBpJnVAAAAtGVYSWZJSSoACAAAAAYAEgEDAAEAAAABAAAAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAEwIDAAEAAAABAAAAaYcEAAEAAABmAAAAAAAAAOQAAAABAAAA5AAAAAEAAAAGAACQBwAEAAAAMDIxMAGRBwAEAAAAAQIDAACgBwAEAAAAMDEwMAGgAwABAAAA//8AAAKgBAABAAAAdQEAAAOgBAABAAAAcwEAAAAAAAA2dYnjAAAACXBIWXMAACMQAAAjEAFnL93WAAAD9GlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA0LTI2PC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhFazh0WXJMbyZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBQzN3Nk5MQ2xvJnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0JBQ1I3MDBoR2NrJnF1b3Q7fTwvQXR0cmliOkRhdGE+CiAgICAgPEF0dHJpYjpFeHRJZD5jZWU1NTM4NS1hMGU0LTQ2ODYtOTM2MC1kNDQ5NTY5ZDYyZmE8L0F0dHJpYjpFeHRJZD4KICAgICA8QXR0cmliOkZiSWQ+NTI1MjY1OTE0MTc5NTgwPC9BdHRyaWI6RmJJZD4KICAgICA8QXR0cmliOlRvdWNoVHlwZT4yPC9BdHRyaWI6VG91Y2hUeXBlPgogICAgPC9yZGY6bGk+CiAgIDwvcmRmOlNlcT4KICA8L0F0dHJpYjpBZHM+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyc+CiAgPGRjOnRpdGxlPgogICA8cmRmOkFsdD4KICAgIDxyZGY6bGkgeG1sOmxhbmc9J3gtZGVmYXVsdCc+Qmx1bWFhIC0gMTwvcmRmOmxpPgogICA8L3JkZjpBbHQ+CiAgPC9kYzp0aXRsZT4KIDwvcmRmOkRlc2NyaXB0aW9uPgo8L3JkZjpSREY+CjwveDp4bXBtZXRhPgo8P3hwYWNrZXQgZW5kPSdyJz8+/ox+lQAAIABJREFUeJztnQl4VcX5/6Ot2vXfVmu14q9luTe0tG7FKijizbkkJOwkhCSscccda6VaUUGr2Na1uOC+FBVkVUQQUFFklU2UvSi7IEgSwhLZ3v+8l0Rvtpu7zDnvnHO+3+f5POBCmJkz871z57zzvmlpEGSoTm9NJzbJoObNMujCQAZ1DVh0ueLW9DA9qHgp3aLJwTC9r36/QP3+E8VK9fvPFVvU73codqvf07fwP/O/5//O/x////zn+M+HaZZiivrnlxUPpWfQberXK9S/65YeojaK3zUK00nSYwJBEGScWrSg45u3pSbKMC8KWlSk+KviEWXQYxRzFRuVoR6sZsiGoNp2SLV1s2KeYpz650cVg4IZ1Ev9c1v1odOM+yc9xhAEQbYocBGd3CxM2ZU739eV8a1VHJE2Z1uNX/WP+6n6O5q/WahvGe0bh+hU6WcBQRCUkJRxNVZG1l3tXO9WTOIdrbTBGoVFXyreDoTpXrWzz1Nj1FT6mUEQBEUUyKETAiFqpXahN1XuwDeJm6YLiYybGj8ex8h4qnGVfrYQBPlAynBOD1iUzy8RK8+9K6QN0YvwuCrmqN8/qHb0PXjcpZ89BEGeEB3LO0dlLkPVbnK+MprD0obnR3jcefzVh+mQYAadz89FemZAEOQSpYfol2p32EeZyCuVoX/ipgZqoJ6LMvqR/JyahOkU6TkDQZBJyqfvYTfuXiqjbBbxi1eOpefnKT2lIAgSUGRHbtHVysQ/9Hp4oV+IGPzR5zmAn6/0HIMgyGY1v5B+mp5B/dKP3po08mIP0MTR5ztFfXD35ecuPfcgCNKkxiH6QWU89Fi1g9svbjbAcfi5R55/BuXyfJCekxAEJaEmFv1W7dbuUnwhbSrAHCrTG9zD80N6jkIQ1IBOb00/5Pwjyshn4JwcxKLy/H26+n0hzxvpuQtBUJSCITpbLdIn1SItlTYL4D543qj58wTPI+m5DEG+VmUo4kSEIQIdVM6jCTyvpOc2BPlIdAwnzFLMljYB4GGOzq9uPN+kZzwEeVKc5EntpK5SC221+IIHfmJ1MIOuRJIxCNKk37ShX6hFdYcy9O0GLHDgU3j+BS0azPNRek1AkCt1coh+ErDob8i/AoziaN6ZQTw/pdcIBLlCMHPgCmDuEBRbMHPgSmDuEFRdMHPgCWDuEJSWFsigi9ViWCq+IAHQhUUreV5Lry0IclRcbJgTLIkvQABsIpJADEW1Ia/rtJb0o6BF96O2J/ADlfP8PqT+hTwoOkaZeVGkarwBiw0AJ1HzfpviEtxOhTyhpm0pqCb0O9ILCwBpuCoTrwfpNQlByaklHVd5ExRHLQBUwuuBb6by+pBeohAUt5qG6Fw1gZdJLyAADIbXx0XSaxWCYqppO/qZ2ok8ilS4ADRMpJCLRU/zupFeuxBUS2qSdlNslV4oALgQXjfdpNcwBEV0Shb9WO3MnzNgYQDgdp5tHKKfS69pyMcKtKMQCjsDoA8ujJ2eQWHptQ35TGo38YOARcNR3BkA/VQWxX6U15n0Wod8ILWLOEvtzldJT3wAvI4y9hXq2/A50mse8qzoWI47V4Z+QHqyA+Ab1HpTO/fbEdcOaRXnrlCT623xCQ6AT1G79kmNwnSStBdAHlDTdnSGmlBrpCc1AL7HovV8/CntCZCLFQhTD/XVb5/4ZAYAROD1GLDocmlvgFymFi3oeDV5HpaewACAerDoGV6n0l4BuUCNQ3SqMvT54pMWABCTYJjm/vYi+rW0Z0AGK5BBf0DOcwDcA69XXrfS3gEZKK6rqD75S6UnKQAgMXjdoi4qVE0Bi/KR9xwA98Lrl9extJdABkhNhIG47g+A++F1zOtZ2lMgMUXqhiLCBQCPwesa9VB9pkAOnZBu0evSkw8AYBNqffM6l/YayAFx/nP1wN8Tn3QAAHuxaAavd2nPgWwUJ+BHDDoA/oFj2VF4w6NqlkW/SkcxaAD8h0WfNG1Hv5H2IEijmrWl/1M79LXikwsAIILasW9o2paC0l4EaVBllsWN0pMKACCL8oHtTcJ0prQnQSlIfe06T+3QS6QnEwDADNgPAiFqJe1NUBJqlkEtlamXS08iAIBhWLRb/fpnaY+CElCwLf1ePbSvxScPAMBUdiIRmEvUvC01UQ9sqwGTBgBgNltg7IaLcyurB/W5AZMFAOAOtgTD1FTau6A6dHprOlE9nBUGTBIAgItQvrGueSadJu1hUJQihm7RQunJAQBwJ8o/PmsUppOkvQxSOjlEP4GhAwA0sKD5hfRTaU/zuehYZehvGDAZAABewKJ300L0fWln863SM+gx8UkAAPAWFv1X2tt8KTXwQ8QfPgDAkwQtul/a43wlNejXSj90AIC3QWk8hxTIoC7BMB2WfuAAAG/DPsN+I+15nlZlgq790g8bAOAP2G+aWWRJe58nxUnuOXWm9EMGAPgL5TulKLKhWy3pOPWJuUj64QIA/An7z2kt6UfSVugZqU/KEdIPFQDgb5QPvSjthZ6Q+oQcIP0wAQCAYT+S9kRXK2DRn9ItOiD9IAEAIILyI2XsbaW90ZVqlkW/4mKx4g8RAACi4IAN9idpj3SZIjldPpB+eAAAUBfsTxzAIe2UrhFSAAAATAepBOJUMIPOx41RAIDpRG6cWpQl7ZlG6zdt6BfpKEcHAHAPW9m3pL3TWKkBGmXAQwIAgPix6HVp7zRSQYuKxR8OAAAkAeLXa6h5W2qiBmaP9IMBAIAk2RMMU1NpLzVEkfDFeQY8FAAASBpl6nNbtKDjpR1VXAhfBAB4Bd+HOTYLUUANxDfSDwIAADTxTaAdnSPtrWJSAzDLgIcAAADaCIZpcVo+fU/aXx0Xsi8CALyK7+qbplvUSFEuPfAAAGAL7G/K56S91jGpTk8UH3QAALCRYJgmSXutI1KdLZQebAAAcAK+VCntubbq9NZ0ouro19IDDQAADrGzUZhOkvZe24RaowAAv8G+J+29tigQphaqc4ekBxgAAJyEfS8QolbSHqxdqmNTpQcXAAAk4BQC0h6sVapT3aQHFQAAhCmU9mItCuTQCSggDQDwPRatZz+U9uSUFbDoVvHBBAAAA2A/lPbklBS4iE5Wn067pQcSAABMIBimMvZFaW9OWqaFMF7Q4wjlX3OQ+gx0D0XXH6Ts4sPUKu8I/T5TfgwBAKmhfPFFaW9OSlwFxKQQRjZG2r/L9Sxespv+/cR+Oq/7EfExBQAkgUUHXZmelz+NxAcvir/d9424IeukomwXjZ6wl3IuOSQ+tgCAhJko7dEJKT2DzjJpl8785W5vmXo0s+fupiv+dkB8jAEA8RG06IirduvpBmZhvKjnYVq7ulTcgO1kxWdldNVtMHcAXII7duu8SzdgsOpl8L8rqGxHibgB28mny8roSpg7AEbjmt16uoG79JpwJMn098rFzdduPllaRl2uwJm73zkvs4IyssrpzHYHxdsCqsPpU6Q9O6ZM36XX5P7H9jtiriuXl9H8Bbtpwce7aeWKMtq8oZRKv3Lu28IzI/fRGTny4w2c56OiaUSXvhRhb/Er1D17p3ibQHXUbj0k7d31yo1JuwqvO0gl2+0z2Ief3h/z7+982SEa+nAFvTOjnHZts68dWzaW0iV/xU7NT1zSccu3hl7FqB5zxNsFqhO0aKa0d9eppmFK5zMi6QFKhsy+hyO7ZwlTrwlfNnpl7F7bdvLjJu2hMzvIjzmwn2fyFtYy9TcKPhRvF6iNkal5TYtLT5QL84/Q+nX6jT1RU4/mmsEHaPXKMu1tWre2lDpdhrN2r7Ol39hapj6x5yzxdoE6GSXt4dXUPJNO41tSBgxMSvCOvXynOaZeBYcpcriibnO/44EK8TEH9tAt++tahs5MgKmbifLPJhnUXNrLv1XQokfEB0UTfO5smqlXMfQh/eGYb0zZIz7mQD9P5i2GqbsMY8re/aYN/UKZ+j7pAdHJ29P0hTvqNHXGjnDMKdPLxccc6KWuoxdmfM+PxNsG6ibioxY1kvb0NNWIIdKDoZsulx8y1tSrGPyvCq3G/iZ27J6hU/auOg2dGZsPUzcZZez3ixr66a3ph8rUd0kPhB1s26TnmMMuU2f6DtR7VDRhMozdCwzPXVqvqY/Jny3ePhAD5afsq2KmHrBooPgg2MTYN/cYb+pMtysP0d4Sfcb+8ui94mMPUmNNn4n1mvrrPWHqpsO+Kmbq6lNlqfQA2MWw4Xpum9pt6gzHtuvcsQ+69xvx8QfJkdm+rF5DZ0bn4/KR8ShfTUujYxw39GCIzhbvvI1ce8cB15g6wzHtukydc7XzewXpZwAS56Hun8DUPYBI6gDTStXppvhmPbtfp0ydeeQZfblsNn1RSn/qgupKbmNF7zdjmvpr+XPF2wgaxvGSd6e1pB+pv3SvdMftRNeRhpOmznDyMF3GPuN9hDq6iYuz9sQ0dOZVmLpb2HNKFv3YMVMPWlRsQKdtpegGd5p6L03trgIVldzDv7p/2qCpv9IDpu4WlM8OcNLUZ0p32G50hQs6berM3Pm7tZk6556RfhYgPpb1fqtBUx+ZP0+8nSBOIi9MHVAgg/7g1myMidD/L+419Stu1ffSlOH6rtLPA8QmnqMXmLr74IAU203dS3leYqErB4yEqTM6M07yS1Pp5wFic1+35XGZ+ss95ou3FcQP+63Nlk7HqL9km3RHneDyQe4KaayJ7qpOdz2IjI4ms6jX23GZ+kswdXdh0ZctWtDxtlk6x06Kd9IhuHCzm02d88PrNPV1a7BbN5ULMvfFZejMiz0WiLcXJEazMGXbZupej02P5urb3W3qzKLF+l6YMvnXoByeiQztujJuU38Bpu467ItZb0nH+eXohdF1Q1PS1HVeRmJGjUdeGBOZXzQ1blN/Pg+m7jos2m3LEQx/BRDvnIN4wdT7aM7iyAW6pZ8LqM6fMyviNnTmubyPxdsMkqKbdlN3ew3SRPGCqXOBaZ2mzmQXHxZ/NuA77ui6OiFTfzZvoXibQVJormHako7jrwAGdMwxrrvT/abObFqvt5i2RBQMR2yU9X81Ykpc5OGcdrjlWsXsomkJmfozMHV3ovy3+YX0U22ern5oN/FOOcz1d3nD1GfO0lv6btJUZwtpTC14v5Yxcam2og7bxOeINOe2+yYhQ2eehqm7mUKdpj7KgA45yg13fuMJU+eXmzpNfcVnzqUNaNmAafndoG7rsjZhU38qb5F4u0HSTNRk6XRMMEylBnTIUW68yxumPvy5fVpNfV/JLkfbv6f4lZgmxalms7P9GUP/QdH0hE19BEzdtbAPB3LohJQtPRCiVtKdkWDgEG+YOp+B6zR1pk1P5/Ksc7RGPGY1rNtn4nPGSRr6FlOvqefC1N2MluIZXN1auiMSeMXUdX3jiCZ3gHNVkf4YPkQb+46Ly7DmFL0TuV0pPXec4JbO65Iy9SdyF4u3HSQP+3HKpu7lOqSx8Iqp99dUwSmafjc5e7O0W/bXcZsWR8lc22mD+PyxmxmF7yZl6o/nLhFvO0gBi1alZOjNM+k0P6TZrQuvmDpf7ddt6hzD73Q/Gqq9WZMJPWd5NvSR+5WMoTOPwdRdT+MQNU7a1P1Q4ag+vGLqum+VMjffI5Nf/bPekxIysG39xlBBzlfic0n73Oz8edKmPhym7npSqoiU7sNQxiq8Yuq6UghHw8nOJPpitS+nvQ1Ew9SF10If64rdj5f/5C4Vbz9ImeRCGzmBjB9DGavwiqnruhkbTe8b5bI1JhObzazq84YnQh/PCB+i/cUjkzb1R2Hqrifp0EY/5U6vC6+Y+pCH9Ic0drncueiXung3yZeEFcX/pX90XSE+t1Lh+s7rkzZ05pHcT8T7AFInqdDGgEUDpRsuiVdMfcRLei8fMRcXyib14uvxX/cblbSxuTn08a2CD1Iy9Ye7w9Q9gUVDEjZ19QcnijdcEK+Y+sS392g3delnw1zScUtK5ubW0MdUjl6Yh2DqniAYpqkJm7qfCmLUhVdMfeFCvdWPVi53LvdLQ7yaPzclg2M49PHssDsqOl3daWPK/X2w+zLxfgANWLQjLY2OjdvQOQ5SvNHCeMXU95bo3aW/OcXZLI2xSOS2aSw29xvritBH/gBKta8PdP9UvB9AD8EQnZ3ILt238elVeMHUOUeL7qOXh56S/ZCqSSK3TRvC9AyGDSU3i4d/d4Ope4WE4tX9VuWoLrxg6pfeoj+ckX+m9LOpCYfp6TJ2U0Mfr+i4WUv//oWdumdIqCA15xeQbrA0XjD1B57UW3h6f6kZL0nrItHbprHg0Md7upkV+jgmf7aWvv2zu7+yWXoai9bHZeiNwnSS+gQ4LN5gYbxg6jPe11v16L0PysWfS33wbVM2Y13GzpgU+qjj6IXxW4pir9M4RKc2vEv3Yem6uvCCqe/aXqLV1CXqkybC4K5rtJo6Y0LoY3GHrdr6M6z7cvHnBLTSrUFTD1h0qwENFcftpp7Z97BWQ2faFsheOoqHWQkWYo4XydDH1zSEblZxXzeYupdgv45np+7bJF7RuN3Ub/mH3uIY7xt89BLN+Zn7U7ptGgup0MeS/q9p68O9hr0rACkzqmFTx0vSCG439Qlv6b1JytkepZ9JvKR627QhnAx97NPhS61td3vuG1CDhopmnNaSfoSXpEdxu6nv2qbvPH3rRvNC/BpidP4cW43dqdDH//aYr7Xdd3dbKf5sgD7Yr0/Joh/Xa+p8Q0m6kabgZlPPu/qQ1l36ff8x68JRPJzV7qCW26axcCL08at+o7W2eWhXmLrXCISoVazz9ELpBpqCm0398Rf0ZWbctqlE/Fkki87bprGwK/SxMGe79rbC1L1HzJulXKlauoGm4GZT375Z39HLoHtlStfpgsu3OWHsdoQ+Pp+3QHs7h3RdJf5MgF6CYRpRv6mHaap0A03BraausyapSRkZU0HnbdOG0Bn6qPvohbkLpu451GZ8Xqyduq/T7UbjVlPXGfXS81p3pKRtCDtum8ZCR+hjXs4OW9p2Z9fV4s8D6IXL29Xt6Pn0PfUfD0k30BTcaOoX5uvLyvjquL3iz0AnvEN1ytSrGJFC6CMXy7ajTYNh6p6kcYh+XsvTkUO9Om409ZdG79XSZk4v0LLLEfFnoBu7bpvGgkMfM9snfoy1Re327TH1NeLPAeinztzqzcKULd0wk3CbqV/QQ98unc/lpcffDvi2aanG25nxkmjoY9cc+6J2bu8CU/cotXPA+L3QdE3cZuqvv6HnLH3ow2Yn7UqVqzpuctzUq4g39PGJ3MW2teHv2Kl7Evbvul6SPiLdMJNwk6l3vkzPZaMxb5hTqs5OdOUmT4Z4Qh+/6DPetr//ti5rxccf6If9u5apq/8wUbphJuEmU1/2SVnK7Zwzb7f4mDsF3zbd2neMmLEz9YU+dswusfXv/VuX/4mPP7CFibVN3aKlBjTMGNxi6sOGp17daPlnZXRWR/kxd5KeHb4SNXWGQx+LOmyv1q7/aCzNZ4qpn9PuAJ2fWUFtMvdGwks5Z06X7K+pR84O6tVhWyRf/JWdNtF1ndfTzV3WRb5NcLQSZ5TkmqpcrvDJvMX0XN7HkVw4nNeHPxQnF3xA0wvfo5lFMyJHW+8Wvhv5f6XnlgjKv2sfv4SpVLxhBuEGU+946SGqKEutfWtWldH5ud6LdIkHO8+uEyE69JGjZez8u9gcL+u4ma7pvIEGdv6CBimT54gYTh/AVZEezF1Gw5UxcibKF3osoFd6zI0cV71R8CFNKZgZMU6OIprXayot6TWZlveZRGv7TKQNfcfRl/3GRNIel/d/VXQ82eCl55bT1IpVPzlEP5FulGmYbupnq531hs9LU2rb/AW7Iz9Heqwl+dTB26ax4Fuvki9xvYYfy/ZVi1VHjHptTDf1mR+mVn/0tfHeulyULFntyxy9bQqc4YOi6eJzy3FC9LvvwhlD1Eq8QYZhsqlPmppa+OKDT7kvla6d8NGDtAkBvUwreF98XjlNtRS8uHhUG1NNfXyKuV1uvsfdWRftYrbAbVNgH0UdtonPKadhH48OZ0Qe9RqYZur8MnPG+8kfuZR+VUL9bvLmTVEdXJi5LxJDLm1GIDX4KE13CmS3ELSoGLdJY2CSqQ99qIL2fJ18G5YsLqM2Pf0Z4ZIIeFHpXvYUv0LP9/iY2mT5912R8vFbo2+TojhGDUww9StvO0CrVqZ2sejZV/RX5PEy43t+JG5QIH529h9ND3X/hP6U6Z7C6HbBPh4doz5CukGmocvUp79XTvnXxH/s0eWKQ/Tos/tp7erUwhXXryulAo/kQ3cSvigjfdsUNAzHxaPgR3WqVUBS/2KUdINMQ5epR59pc1z4ex+U0xMv7qPhz33HY8/vi0S0bPoiNSOvYsTL++iP2fJj6Fbyc+Rvm4K64Xj+Gzt/IT5HDGVi9PHLOwY0yCh0m7oT7N5ZQjfciegWHfCNSmkDA9/B0Un9O24VnxeGMyva1OcZ0CCjcJupc4bF1nl4GaoTu6/sg4aZXDCTOmXvEp8LriA6/wuSedXGTabOO/Rxk/bQdXfiZZFO2rcvEzc1P8Jhia/mz6VQlj9SQWvDolXRpr5KvEGG4SZTj2bdmlIadC+OYHTw58wKWt93vLjJ+QVOBMYJx1pl4sZzUli0PtrU14s3yDB0mjq/IGUWLd4deWHqhLlzjvX2/Q6Lj6Nb4V0iR1hIG50f4OyOw7ovpzPbIVorJWDqsblpqB5TZzOv+bP5IlDvGw/S4H9XRK79b9QU9VIXEybvIasXzD0ROrQviaSQlTY7r8Mpe1G0Qx9Bi7ZFvyjdJt0g09Bl6vFWFGqVdyRybDLt3XLaV6Lf3EdP3ItbpXHAxTP4dqK04XmZhb3epgGdNoo/a69RLac6CmTUxmlTj4ZjzAf8/UBKuV7qg2PkpcfWVK5WRiNteF6GC2wU5mwXf85eRfl4RbSpV0g3yDQkTT2a3AGHaOHC3VqNnVMPdLrskPgYmwSXUJM2Pa/CqRc4kkj6GfuB6Bul4o0xjb/crcfU587XU9CZ88DounFaxQNPIsqAeSx3ibjxeY1Igq28Bb5OsCUBTD0Gppk6c2YHilQs0mnsi5fspot6+vdFKtfflDZAL4EEW7KkpdGxOH6pB12mnurxS11cpXbtu7brC43kn1V0g//CybgKvbQJeoWNSLBlBHhRGgOTTZ25MP8IfbostbS8NRk23B/HMZyJcXHvt8WN0Atwgq2BSLBlBDVflMLUa8Bl30w29SomT0utvF1N3plRTmfkyI+/XVyQuY/W9JkoboZuZ07RO1TcAQm2TKJ6SCPi1GvhFlNnOHWvTmNfuqSMzu4o/wx0E87aHbm9KG2IbgYJtsylmqnjRmlt/uoiU2fuf2y/VmPnEnj8Ylb6OegiL2cHlfR/TdwU3cr0gvfIal8u/hxB/VS7UYqEXrVxm6kzfCau09hnzXau7XbCebj3FY8UN0Y3s6XfWMrJLhV/liAGNXK/IPVuDW75h/tMneFSeDqNfeLb7k5/ekOn9eKG6BU49rxvhy/Fnymohxqpd2HqNdBl6nUl9LKbF17TG8vu1tQCHGInbYReZHDXNeLPFtRBjSIZs8UbZBi6TJ2v+Eu0n2uh6jT2Ox6oEH8mifBs3kJx8/Myz/f4WPwZg+oELVoUHdI4VbpBpsEZE3WYId/YlGg/R6+sW6s3rUCXK9yRL+btgpnipucH3it8FznQDYJ9PNrUX5RukGn87T49ps7FKqT60K7PYa1pfDnv+zmd5J9NffwxfChSoFja7PzEyj5vUmtUKjKFUdFx6vcb0CCj0GXqfOtTsh9//2eF1t0653uXfjZ1waXnlvV+S9zk/Mi2fmOoc3vErkujNucjvjX1gEW3SjfINHSZ+orP5FOOzvxQ7/n6rcPMqoF6UdZelJ4ThkNGL+24RXwu+BqLhkTv1AeIN8gw2Lh0GODqlfKmfkGPI7R7p74EYGU7Sui87mZUUeI83V/1Gy1uauAo/+i6QnxO+BX28ejUu4XSDTINXaa+drUZFzZ09aeKV8bK58nm0nO7i18VNzJQndH5c8Tnhk8p/O74pR2FDGiQUdx2vx4TXLfGDFNnOBJHp7FLRsNc3nGzuHmB+vmwcDqdHUZkjJM0C1P2dzv1EP1OukGmocvUv/ifOabevt9hraa+cJFMuObNXdaJmxZomLV9JlKbTPlvdH4hGKKzvzX1xiE6VbpBpjFI04vS9evMMXXmuVf1ZnQsvtnZ3djD3T8RNysQPzv6j6bu2TvF570fYB//1tTTQvT9dIsOSjfKJHSZOsd2S/clmnM6H6HSr/S9NJ05y7kQR5SecycVxf+lKzttEp/7XiYYpkNp+fS9tGgh/W51dIU0bt5glqkzQx/SG7ueXWx/jVNO/SptTiA1/tX9U/G571miMzRGhTXOFG+YQejaqW/ZaJ6pMzu/1Ldb52LYdrWTS8/NL5oqbkhADxN6zhKf+16E/bu2qSNVQDV07dS3bSoR70tdPPCk3hS9dqQPOD9zv2dKz33cawrd3+2zSKEJ6bZIM7fXO/SnzAPia8BLsH/XMnW+jSTdMJPQZeo7tppp6mzCe3bpM/Ub79J7yzSUtYc29xsrbkDJwrnH3yl4nwZ1+R+d26762Ei3zQQ+7zuBLs5yd65+o4i+TRp1/FIs3jCD0HX8wscc0n2pD75ApMvUJ03Vt0C7ZH9NX/cbJW48icI5UF7NnxuJoY/VP+l2msKu/qOoR84O8XXgBdi/a5l6IEStpBtmErpMfdd2c02dLw/pMvXynXoSOvXusM1Vpec4S+FjuUsoNyf+sD3pNpvGtZ02iK8Ft8MXSGuZeuMQ/Vy6YSahq0hGicGmznBqYF3Gnn9NajHrV3faKG4w8fBR0TQa2nVl0hdrpNtvIo/kfiK+FtyM8u/GtUy98mVpqXTjTEFX4WlOfiXdl1jc86i+8MahDydfHcnk0nOl/V+jN3t+SAM7f6Hl6rt0f0zlrYIPxNcHEDPqAAAWOklEQVSDG6kzRj3qXP1T6Qaaws2aTF3XsYRdXJh/RJupj38ruXP1EbmLxA2lJhv7jqMXeiywpdCydN9MZmGvKbVeLIPYKFNfXqehRyJgwjRKuoGm8Je79Zg6R5hI96UhdB3BJJNm+I2CD8WNpIqlvSbTg7nLqGO2vd+u+IaldF9Nhj9QOfRTel24iFH1mjqKZXyHLlPncnLSfWmIh5/WF7Me79/JpedmFs0QNY/9xSPp3cJ36fYuayIx8U6N934XvQiWgo+8ijpsF18brqCucMYqcepG8QYawsAheky9osx8U8+7Wl8UDBfkaOjv44snUqXndvYfHckhwy9lzwjLpA52MrpnS7+xlNm+jB7PXUKb+rov7n9g58/F14cLKKzX1JGt8Tt0mXoiu1dJ+MNHR197XBPbKC/I3Efr+k5w1Bg4BeyIvEWRohrS48zsLX7Fsb7XzLfCu99RPeZEdsLShh0v/IEk/cyMJkS/q9fUIy9LEQETgW9I+snUdRXQuO7O+q9/c+m5L/uNccQIOF/MsO7LIzdTpce2JnscNPXzMuuPSOL48OmF7kiUxrdzpZ+biSi/3puWRsfGNnWL5kk31ARuuNNfpj5S0+3S+opS84uvEht3h2yUUwpm0i2d1xmfV6S8vzMl+Cb1/DCu9nC0yR1dV9OiXm+Lm3cslvSaTOfH+JDyI+zXMQ29cqc+QrqhJnD9XQd8ZerDhut5Wcppfev6+av6vKF9kXPB6Zd7zKfLGriWbxpOmXqvDtsSbht/s3k0d6mx5+9b+46h7GwzM59KwH7dsKlbNEC6oSbgN1O/ZrCe/v7z8TqiSCx9sdnL+0yKmE4i1/JNw4li2ev6TEi5nZyX5SX1oWna+Tt/KPaz4f6AGwlYNLBBU08PURvphpqA30y9y+V6ImAefEq/qXMR4yFdV9GFmfvEx0kHTpjkPd1WaG3zVR030eSCmUbF2HMGTOlnKU2dOV9qqnGIfqB26/ulGyvNtXf4y9TPyCFjjl/K1E5sXM+P6IZO6+msdt6rSG/nu4UqWtp0K5OLlnBcvymFS57JWyj+PKUIhukw+3WDpl55BOP7Kki6jiOYP2bL9ycedm1LvRoSp1eo62cX5HwVc3Fu6DuOns9bkNQ5sNvglLN2Gh3H4TvRj7ZZe+jB7ssiIaOSxs6lDs/04Id/g1i0NC5DjxzBoGCGVlM/s4N8f+KBr/mn2tcrbq0/8iQvZ0e1HTtHWzzQ/VPbr+Wbht254vMEcpTzOw7OlcMvryWMnd+1tHbwVrAJqM33I3GbOm6W6jV1O0q92YGOWPXC6xreMfENR+m+SsK3Wu0ytxW93xTv3yUdt0RqkTp9/s53IDplu+O4UxPd4jb1RmE6ic9rDGi0GFffrs/U/9Sl4avzJjBrduqm3uESmav3bmKHjaY+uOsa8f5Vwe9D+N7ArKJpjhk731e4VH2oSPfdbtifT29NJ8Zt6pVHMEulGy7JgL/rM/Vzu7rD1KdOL0+5r2d1lO+H6dh1RME5ZUw9W26VuZ+Gdfss8k3CCXM36cPNFixalZChs/i8Rrzhgug09VZ57jD1cZP2pNTPTetxKSQetvd/3RYjG5k/T7xv8cCXh57KW2R7ygiOsZfuq12onfqLCZu6+oOF0g2XROeZOheikO5PPIyemFqqgBnvIwd2PGyzycw6tHffC2e+RDQ2/yPbbtnyHQdTv72kQp2FphtSs7b0f9INl0Snqbfp6Q5TnzwttZ36Ey9643KQ3dhh6hxJJN2vVOD8+jd2/oLeL9SfY39O0Tvi/dNNE4t+m7CpR3brPj5X12nqbQsOi/cnHj78KLUXpZyuWLoPboDzl+g2Li/drvxzZgX9o+sKrTn3vTQ+SZ2nV0lt8e8X74AQOk09o8gdpr5kcWpx6jmIfImLzf30JsviG6rSfbKLrPZl9ETu4kixj1TGaKqHUvcmFJ9eU5xXQLoDUuhMExDu7Q5TX7emNOk+lmx333muFLozID6X97F4n5wglQIf8aYhdgN8jyh5U8+hE/xaNIOLPegy9cy+7jD17ZuTTxMwaap5xShMZVPfcVpNPZy1W7xPTjOw8xcJFfjgfDXSbdYB+3GLFnR80qbOUj9olHRHJNCZpbF9P3eYeip9/Nt9OE+Pl40aTd2LLwETgQuisGEvjFHgY0GvqeLt1MjElAydxaEzBnTEcXRWPnLDWXPugNRS756f644IHxPYoNHUr++8Xrw/psDVtTjX/hd9xkfGhs/h3RK7Hy9c7yJlUw+E6HT1g45Id8ZpdBae7nSZ+aZ++z8rku4fJwKTbr+bWN93vBZD52yP0n0BztI4RI1TNnWWH0MbdZp6ZxeY+n9fT/7i0eMvID49ET7vO0GLqXNUiHRfgIOkEspYh6n7LhXvTUP1mXrXK8039Y8XJh+jfnGhO94ZmMI6TaZ+cRZeTvsJDjHXZ+oh+p10h5xG5069+1Xmm/rekuT6Nnuu/yIvUoXrh6Zq6HzzUrofwFmCITpbm6lHjF1t/aU75SQ6d+p5V5tt6pcNSj7S58a7EPWSKP/TUCnoik6bxPsBHETn0UuUqfvqCOYvd+sz9R7XmG3qr41P7jy9fKevChJoY02Kps6pe6X7AJxF69HLt6busyOYv96jz9R7Xmt2lrgdW5O7dDTiZbwgTYbVCRThrouHun8i3gfgLNqPXr41dh8dwdzyD32mHk+JNyn4aCjZfp3fHbHpybAqRVO/IBMfpr7CjqOXKFP3zRHMoHv1mXrRDeaaerKhjC+O2ivedreysk/y1X+mFMwUbz9wFluOXr41dR8dwfC1d12m3vtGM02dd9rJ9skthT9MJBVT799xq3j7gbPYdvRSJfWp8al0J53g1mH6TL3/zWaa+rOv7EuqP6+Owy49FZb3mZSUofO1d+m2A2cJhmm5rYbOClg0ULqjTnDb/fpMvdhAU+dd+v7S5PqDy0ap8Vnv5EydCzdLtx04i/LbW2039fQQ/VL9ZXukO2s3qeRCqcklfzXP1J97Nbld+sujsUtPlU+TNPXzMivE2w4cxKKDjcJ0ku2mzuJK1uIdtpnB/9Jn6pfeckC8P9HwDddk+rFrWwmd00m+/W4nmTJtE3rOEm83cJxRjhg6yw8VkQb/W5+pXz7IHFP/YzbRhs+Tq3DE7xmk2+8FkjH1gpyvxNsNnIV91jFTT0ujY9Rfuky603Zy9yP6TP3K28wx9ZFjkwthXPYJ0uvqYmmvyQkZOt9AlW4zcJZgmDawzzpo6t5/YXr/Y/u1mfrVt5th6qkkKeMiGtLt9wpLEjT1IV1XibcZOIsjL0hryusvTPkKvC5Tv2awvKmnkrRr1Hi8HNXJ4t71l16ryb7ikXRmO/NetAMbcfIFaU15+YXp+Lf2aDN16UyGBdceTDp8ceWKMjqzg/zz8BKLYtTTrMno/Dni7QWO49wL0poKhKiVAQNgC4uXJF80oiacxleqH/nXHKQ9u5Jrd+lXJRRCTLp2YhVJrkmH9iXi7QXOwr4qZuqsoEUzpQfBDvYlWTSiLjiNr0QfUk1KVnQ9vvbbwce9psRl6BwlI91W4CzKT+eJGjqrWZiypQdCN1woWpehM2yuTvch2SiXKoY+hIsudrGg19S4TP3WLmvF2wocp1Da09M47CYYphUGDIY2HnxKX+QLwxkfnWp7ziWHaMnispTaO+YN1L60k/lFDZt6ef9XxdsJHIZT7Ibo+9KOHpH6yjBAfEA0smZVaqZYEycu7fDLzGSv/kczYTIM3W7mxbFTf6nHfPF2AmdhH5X28m91Wkv6kWrU19KDogOdFY+q4ORgdrXX6nWYnn9tH325MbnqRdG8htBFR5jb650GTb1dexT09hUW7Tq9Nf1Q2suryQsFNDhH+M4vUzfHmnAeGd1t7TvwIE2aqi/sEkUvnGNOUWxT5zN36TYCZ7G1EEayUp8yJwbDtFd6cFJh0WJ9YYzRvD2tPOW2cc6WAX8/ENmVb9+s94MHtUadZXbRtJimflPnz8XbCBzEooOKRtIeXqfUp83D4gOUBC27HKE5c+0x9CpWryyjKdPLafhz+yJpffuonXYVXCeU29E67wh1vPQQ9bvpIA15qIJeGr2XPpqzO+UXn7FAlIvzfBTD1Hf1HyXePuAsajP8lLR316vGITpVGft+6UFKBC4KnWzWQjez8YtS6nol8rlI8EHR9HpN/em8heLtA87BftkkTKdIe3dM8dmQ9EDFQ3b/wzTt3XJxc5Vg5Ji9dHZH+WfgV0bmz6vX1MNZeEHqJ5RfPiLt2Q2qaTv6mfo6USo9WPUxbPh++nihvUctpsLpc7tcgd25NJ2yd9Vp6K/3nC3eNuAc7JPG79KrxGkjpQesLm62IVzRDXz+v9JI2l3p8QffwTldHs9dQi/0WBDhhk7rxdsEHMaiIdJeHbcah+gHqsFfig9aDUa8pC+drhvgl79SeWcAAPUTtGgbn2pIe3VCMvGW6eUp5BR3C+9/UB6Jrjm36xHx8QYA1A0XGZL26MSVT98Lhmmd9ODVhA3vf6u9E+2yVvWFb4LecOc3dBZefgLgBj7n0wxpi05KqvGFBgxgvfyh/dGcKed0PkJ/7naEWuUdoTY9j1DbgsOUUXSYMvsepuziw5GsjRz+x/HkPa89SEU3HI0vL775YGT3zzVIubrR9XcdiJxd89n9oPu+ob+rD5A7HqiIxJzf82hF5CXtv57YTw+O2B+JV48HTi7GH0TX3nHg25h2jmXn9ABn5MiPIQAgYUzIxJi8gha9Y8AgAgCAOEbkS09VgTC1CIbpkPRgAgCANMEMOl/ak7VImfoI6cEEAABJuKaztBdrU+AiOll1qEx6UAEAQASLdrMPSnuxVpl6IQkAAOyG/U/ag7UrkEMnqN36cunBBQAAJ1G+t4H9T9qDbVEwgzpKDzAAADiJ8r08ae+1VaqTo6QHGQAAHGKitOfarkZhOkl1dKcBgw0AAPZhUbmxFY10K2hRsfiAAwCAjXD+K2mvdVSqwx9IDzoAANjELGmPdVxN21Iw8vVEfvABAEAn3zQLUUDaY0XE6ScNeAAAAKANT8akx62j6XkXSz8EAADQgfKzJexr0tYqqkAG/UH6QQAAgA6ahuhcaU81QjiGAQC4HX8fu9Qh5F0HALiVYJimp6XRsdI+apR+exH9Wg3OVumHAwAACWHRrsYhOlXaQ42U+vqSJf6AAAAgATyf2yVVBS16RPohAQBAPHABIGnPNF4tWtDxarCWST8sAACIhdqAfnpKFv1Y2jNdoUhdU4v2ST80AACoj0A7OkfaK12lYAb1kn5oAABQF75L1qVLOF8HAJgGztFTUUs6DtkcAQCmoPxoEfuStDW6Ws2y6Ffqk3G79MMEAPgb9qGm7eg30p7oCalPx7bpFh2QfqgAAH+iDP0w+5C0F3pKyA8DAJACeV1skvqkfF764QIA/IXynXHS3uddHX1xOk36IQMA/EEwTHNPb00/lLY+TytwPv0/NdBrpB82AMDbqA3k2vQQ/VLa83yhyvqmO6QfOgDAoyh/8W2dUSkFwtQaqQQAALphXwmEqJW0x/lSnPKSQ42kJwEAwENY1F3a23wthDoCALRh0RBpT4OU1MN4UHwyAADcTQY9Ju1lUJSCFv1bfFIAAFxJMEzPocaogVJfnZ6WnhwAAHcBQzdadCyMHQAQLzB0VwjGDgBoGGXoY2DorpEy9jCNkp40AAAziRh6iL4v7VRQgkqHsQMAaqAMfay0N0FJi45RD/El6UkEADADZegjsUN3veiYgEXDpScTAECWiKErP5B2JEiTYOwA+JegRU/A0D0o9WDvkZ5cAABnOWrokGfFuR2kJxkAwCEsGibtOZADCmbQHeKTDQBgK7zOpb0GclDpGdRPPfhvpCceAEAvwTAd4vUt7TGQgNJD1AYVlADwDsrQSwMZ1F7aWyBBqUnQVLFOejICAFKD13EgTC2kPQUyQFxcVk2KWdKTEgCQNLNQJBqqphYt6Ph03D4FwHUELRrH61faQyBDpb6+3Sk9SQEA8YEIFyguBcPUSU2YndITFgBQDxbtbmZRjrRXQC5SE4t+qybOUvHJCwCoybKmbSko7RGQC3V6a/phOtL3AmAMnAed16W0N0AuV9CiAem4qASAGHyhSDFI2gsgDykQolZqcm2VntwA+A6Lvgxk0MXSHgB5UM2y6Fdq1/6a+CQHwC9Y9HbgIjpZeu1DHpeabIXK3EvEJzwAXsWi8mCYrpJe65CPpCZdI8UM8ckPgMdQZv5+4xA1ll7jkC8VKZU3UO3a90svBADcTuU6+gsqFEHiCral36td+2zpRQGAa7FoaZMMai69liEoSnRsMINuwa4dgASw6ID6dWhaSzpOegVDUJ3i3YYy9nniiwUA0+Eb2xl0lvSahaA4hF07APWC3TnkVmHXDkB1IusBu3PI3cKuHQCe/0ev+dOx0isSgrSI4275NqriiPQCA8ApIvPdotGIO4c8q6YhOlftWKZLLzYAbMeij3i+S685CHJEytjbqV3Mp+ILDwDdWLQqmEG50msMggRExypjv0SxWXwhApAiPI8DYbosLUTfl15ZECQqTvqvFsTtaoezS3phApAwFpUHLLoVxSsgqIZ+04Z+ocz9fsU+8YUKQAPwPA2G6Z/pIfql9NqBIKPVPJNOU4vlKbUDOii9cAGoBc9Li57+7UX0a+m1AkGuUtMwpavF8zrCIIEJ8DzkGqHNQhSQXhsQ5GpFwiAtGie9qIF/4fkXaEfnSK8FCPKUmrWl/wuE6V61wL6SXuTAB1i0K2DRAzzvpOc+BHlagRw6IZBBl0ay3EkvfOA91LxSZn45olkgSEDNLLogUgz7aOY7eUMAriQYpkNqHo1X88mSntMQBKVFcsucqhbnUMVWaYMALsKiL5Wh340jFggyVS3puGAG5anF+q64YQBzsegjNU96Iac5BLlInM9dLeDH1QLeLW4iQB41D4IWPdG0HZ0hPTchCEpBzS+kn6oFfYXiPXFjARLMUlzL80B6LkIQpFmnt6YTI0nEwjRJUWGA4QDdWHRAPdupiquaZdGvpOccBEEO6eQQ/USZQIFiFCdlEjcjkIqRl3MxCn6eTdvRz6TnFgRBBiiYQR3VLv4/irXiJgXiMfL16lk9GcigLtJzB4Igw8X5PdTX9xuUeUxB1kgzqHwOU9RzuZHzAknPEQiCXCq+WdjMopzKXfxn0ubmJ3i8edzTM6gDbnhCEGSL+Mw2YFGW+vp/V+SFnEUl0ubnBdRYlvJ4qnEdEsig9jgbhyBITIEwteBSZsqcnlWm9Im0QbqCo+P0LI8bj5/0M4QgCKpXnHRMGdafgxl0Jb/MU8zz69l8pEIQ9z9MIzjMUJn5eThKgSDIE6rc0ffhsn2VBUAWeeX4Rhl2mWIJ5x7n/nE/Axn0B+kxhyAIclyNQ/TzZhnUUplgTy5irAz/GWWM0xQLlVGuUb9uU7/uFTLrvZV/P7djkWrbDPX75yLFwsNUyDvvRmE6SXoMIQiCXCk+uuCXiE3CdApnF+TwS94Rc2WeQIhaqd9frEw3U9GJk5sp8y1S5tuff438M/979d/5/4v8//zn1J/nn8M/j38u/3wckUAQBEEQBEEQBEH69P8BgQEJfEyQp38AAAAASUVORK5CYII=">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <img class="brand-logo" src="data:image/png;base64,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" alt="Blumaa" style="height:36px; display:block;">
+    <span class="brand-subtext">Quiz de Arquetipos</span>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <img class="intro-star-svg" src="data:image/png;base64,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" alt="">
+    <div class="intro-title">Toda marca tiene un alma.<br>Vamos a encontrar la tuya.</div>
+    <div class="intro-sub">Las marcas que perduran saben exactamente quiénes son. Eso siempre se descubre. Este quiz te hace 24 preguntas para ayudarte a encontrar esa respuesta. No hay opciones correctas ni incorrectas. Solo hay honestidad. (Y eso, curiosamente, siempre es suficiente.)</div>
+    <span class="brand-input-label">¿Cómo se llama tu marca?</span>
+    <input class="brand-input" id="brand-name-input" type="text" placeholder="ej. Bloom Studio" autocomplete="off"/>
+    <div class="intro-name-hint">Si todavía no tiene nombre, no pasa nada. Puedes usar tu nombre propio, el de tu proyecto, o lo que quieras.</div>
+    <span class="brand-input-label" style="margin-top:1.25rem">¿Cuál es tu correo electrónico?</span>
+    <input class="brand-input" id="email-input" type="email" placeholder="ej. hola@tumarca.com" autocomplete="email"/>
+    <div class="intro-name-hint">Te enviaremos tu resultado para que lo tengas siempre a mano.</div>
+    <div class="intro-tip">Responde como tu marca, no como tú. Piensa en la experiencia que creas para tus clientes.</div>
+    <div class="nav-row">
+      <button class="btn-primary" id="start-btn" disabled onclick="startQuiz()">Empecemos</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="q-label" id="q-label">Pregunta 1 de 24</div>
+    <div class="q-intro" id="q-intro" hidden></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options-list"></div>
+    <div class="nav-row">
+      <span class="hint" id="hint-text">Elige la que se sienta más verdadera</span>
+      <button class="btn-secondary" id="back-btn" onclick="goBack()" style="display:none">← Atrás</button>
+      <button class="btn-primary" id="next-btn" disabled onclick="goNext()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- SENDING -->
+  <div class="screen" id="screen-sending">
+    <div class="sending-overlay active">
+      <div class="spinner"></div>
+      <div class="sending-text">Analizando tu esencia de marca...</div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-result">
+    <div id="result-card"></div>
+    <div class="result-actions">
+      <button class="btn-primary" onclick="sendResultEmail()">Enviar por correo</button>
+      <button class="btn-secondary" onclick="downloadPdf()">Descargar PDF</button>
+    </div>
+    <div class="email-status" id="email-status"></div>
+    <div class="nav-row" style="margin-top:1rem">
+      <button class="btn-secondary" onclick="restartQuiz()">Empezar de nuevo</button>
+    </div>
+  </div>
+  <div class="quiz-footer">
+    <a href="https://www.instagram.com/blumaa_branding/" target="_blank" rel="noopener" class="footer-instagram">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="2" width="20" height="20" rx="5.5" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+      </svg>
+      @blumaa_branding
+    </a>
+    <a href="mailto:hello@blumaagrowth.com" class="footer-email">hello@blumaagrowth.com</a>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// REEMPLAZA ESTA URL con la URL de tu Google Apps Script
+// ============================================================
+var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYSTmc3Da9JFYfxyQOBMLmZ-QBtB8yf6J425XZKZ27f5hMVAb2I3qzjvR1_IAzUG8/exec';
+// ============================================================
+
+var brandName='', userEmail='', currentQ=0, answers=[], topArchetype='', startTime=null, lastResultPayload=null;
+var archetypes=['Innocent','Sage','Explorer','Outlaw','Magician','Hero','Lover','Jester','Everyman','Caregiver','Ruler','Creator'];
+
+var archetypeNombreEs={
+  'Innocent':'El Inocente',
+  'Sage':'El Sabio',
+  'Explorer':'El Explorador',
+  'Outlaw':'El Rebelde',
+  'Magician':'El Mago',
+  'Hero':'El Héroe',
+  'Lover':'El Amante',
+  'Jester':'El Bufón',
+  'Everyman':'El Todos',
+  'Caregiver':'El Cuidador',
+  'Ruler':'El Gobernante',
+  'Creator':'El Creador'
+};
+
+var archetypeInfo={
+  'Innocent':{
+    aka:'El Idealista, el Optimista, el Entusiasta',
+    tagline:'"Don\'t worry, be happy."',
+    desire:'Felicidad y la bondad en el mundo',
+    goal:'Ser feliz y hacer que los demás se sientan bien',
+    fear:'Hacer algo malo o equivocarse',
+    weakness:'Puede percibirse como ingenua o alejada de la realidad',
+    motivation:'Felicidad, simplicidad, positividad',
+    gift:'Fe, optimismo genuino',
+    voice:'Simple, honesta, alegre, directa',
+    brands:'Coca-Cola, Dove, Volkswagen',
+    keywords:['Optimista','Pura','Honesta','Simple','Alegre','Confiable','Tranquilizadora'],
+    connection:'Hace que las personas bajen la guardia. En un mundo complicado, su simplicidad y positividad se sienten como un respiro.',
+    avoid:'Cinismo, mensajes que generen ansiedad, complejidad innecesaria, oscuridad',
+    makeFeel:'Esperanzada · Alegre · Con calidez',
+    img:'https://images.unsplash.com/photo-1564758757725-602ad0234578?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Sage':{
+    aka:'El Pensador, el Experto, el Académico',
+    tagline:'"Knowledge is power."',
+    desire:'Encontrar la verdad y compartirla',
+    goal:'Ayudar a las personas a entender el mundo con más claridad',
+    fear:'La desinformación, el engaño, la ignorancia',
+    weakness:'Puede volverse demasiado académica o difícil de acercar',
+    motivation:'Verdad, conocimiento, curiosidad',
+    gift:'Sabiduría, claridad',
+    voice:'Basada en datos, factual, pedagógica, orientadora',
+    brands:'Google, The Economist, PBS',
+    keywords:['Inteligente','Analítica','Confiable','Experta','Clara','Objetiva','Reflexiva'],
+    connection:'La confianza. Las personas acuden cuando necesitan tomar decisiones importantes y quieren saber que están bien informadas.',
+    avoid:'Simplificación excesiva, afirmaciones sin sustento, populismo, imprecisión',
+    makeFeel:'Educada · Inteligente · Confiada',
+    img:'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Explorer':{
+    aka:'El Aventurero, el Buscador, el Pionero',
+    tagline:'"Don\'t fence me in."',
+    desire:'Libertad de descubrir quién soy a través de lo que vivo',
+    goal:'Explorar el mundo y vivir de forma auténtica, sin límites',
+    fear:'El estancamiento, la conformidad, el aburrimiento',
+    weakness:'Puede parecer errática o sin dirección clara',
+    motivation:'Libertad, aventura, autenticidad',
+    gift:'Autonomía, curiosidad, ambición',
+    voice:'Auténtica, directa, inspiradora, sin filtros',
+    brands:'Patagonia, REI, Jeep, National Geographic',
+    keywords:['Audaz','Curiosa','Independiente','Auténtica','Aventurera','Libre','Apasionada'],
+    connection:'Habla directamente al instinto de las personas de querer más. Valida su inquietud y les da permiso de ir a buscarlo.',
+    avoid:'Rigidez, mensajes sobre rutina, convenciones, lo establecido, lo predecible',
+    makeFeel:'Aventurera · Realizada · Viva',
+    img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Outlaw':{
+    aka:'El Rebelde, el Revolucionario, el Transgresor',
+    tagline:'"Rules are meant to be broken."',
+    desire:'Cambiar lo que no funciona, con o sin permiso',
+    goal:'Romper las reglas y liberar a otros del status quo',
+    fear:'La impotencia, ser irrelevante, conformarse',
+    weakness:'Puede alienar a audiencias más conservadoras',
+    motivation:'Revolución, libertad, autenticidad radical',
+    gift:'Atrevimiento, honestidad sin filtros',
+    voice:'Directa, provocadora, sin censura, honesta hasta el hueso',
+    brands:'Harley-Davidson, Virgin, Diesel',
+    keywords:['Rebelde','Atrevida','Honesta','Provocadora','Valiente','Disruptiva','Sin filtros'],
+    connection:'Le da a las personas algo que pocas marcas ofrecen: permiso. Permiso para cuestionar lo establecido y hacer las cosas a su manera.',
+    avoid:'Mensajes corporativos, lenguaje formal, la complacencia, los clichés del sector',
+    makeFeel:'Estimulada · Emocionada · Poco común',
+    img:'https://images.unsplash.com/photo-1623646230868-48e8e88b38e4?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Magician':{
+    aka:'El Visionario, el Catalizador, el Transformador',
+    tagline:'"I make things happen."',
+    desire:'Conocer las leyes del universo y usarlas para transformar',
+    goal:'Hacer que los sueños se vuelvan realidad',
+    fear:'Las consecuencias negativas imprevistas, la ilusión sin sustancia',
+    weakness:'Puede percibirse como poco realista o difícil de creer',
+    motivation:'Transformación, visión, magia',
+    gift:'Carisma, intuición, poder de convicción',
+    voice:'Visionaria, evocadora, inspiradora, cargada de posibilidad',
+    brands:'Disney, Apple, TED',
+    keywords:['Visionaria','Carismática','Intuitiva','Transformadora','Inspiradora','Misteriosa','Poderosa'],
+    connection:'Las personas quieren creer que las cosas pueden cambiar. Esta marca les da esa convicción y los hace sentir parte de la transformación.',
+    avoid:'Promesas vacías, el exceso de lógica, lo predecible, lo ordinario',
+    makeFeel:'Encantada · Poderosa · Vanguardista',
+    img:'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Hero':{
+    aka:'El Campeón, el Guerrero, el Triunfador',
+    tagline:'"Where there\'s a will, there\'s a way."',
+    desire:'Demostrar su valía a través del coraje y la determinación',
+    goal:'Hacer del mundo un lugar mejor, inspirar a otros a superarse',
+    fear:'La debilidad, la cobardía, no estar a la altura',
+    weakness:'Puede percibirse como arrogante o exigente en exceso',
+    motivation:'Superación, reto, impacto',
+    gift:'Coraje, determinación, inspiración',
+    voice:'Motivadora, directa, enérgica, sin rodeos',
+    brands:'Nike, Adidas, Cruz Roja',
+    keywords:['Valiente','Determinada','Competitiva','Honesta','Inspiradora','Fuerte','Comprometida'],
+    connection:'Apela al deseo de las personas de ser su mejor versión. Cada interacción se siente como un recordatorio de que son capaces de más.',
+    avoid:'La mediocridad, los mensajes pasivos, el exceso de comodidad, rendirse',
+    makeFeel:'Capaz de cualquier cosa',
+    img:'https://images.unsplash.com/photo-1483879504681-c0196ecceda5?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Lover':{
+    aka:'El Amante, el Íntimo, el Seductor',
+    tagline:'"All you need is love."',
+    desire:'Intimidad y conexión genuina con las personas',
+    goal:'Crear relaciones basadas en la emoción, la belleza y el deseo',
+    fear:'Ser rechazada, no ser amada, pasar desapercibida',
+    weakness:'Puede percibirse como superficial o demasiado estética',
+    motivation:'Amor, intimidad, belleza, conexión',
+    gift:'Pasión, calidez, magnetismo',
+    voice:'Íntima, evocadora, poética, cargada de emoción',
+    brands:'Tiffany, Chanel, Godiva',
+    keywords:['Sensual','Cálida','Apasionada','Íntima','Elegante','Emotiva','Magnética'],
+    connection:'Hace que las personas se sientan deseadas y vistas. Esa sensación de ser reconocido es difícil de replicar y más difícil aún de olvidar.',
+    avoid:'Frialdad, distancia, mensajes funcionales sin carga emocional, lo genérico',
+    makeFeel:'Deseada · Enamorada · Hechizada',
+    img:'https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=900&h=600&fit=crop&crop=focalpoint&fp-x=0.58&fp-y=0.28&fp-z=1.2&q=80'
+  },
+  'Jester':{
+    aka:'El Comediante, el Animador, el Travieso',
+    tagline:'"You only live once."',
+    desire:'Vivir el momento y pasarla bien',
+    goal:'Traer alegría y recordarle a las personas que la vida puede ser ligera',
+    fear:'El aburrimiento, lo serio en exceso, ser ignorado',
+    weakness:'Puede parecer poco seria o difícil de tomar como referente',
+    motivation:'Diversión, espontaneidad, el presente',
+    gift:'Alegría, creatividad, conexión inmediata',
+    voice:'Juguetona, ingeniosa, inesperada, siempre sorpresiva',
+    brands:'Old Spice, M&Ms, Ben & Jerry\'s',
+    keywords:['Divertida','Espontánea','Creativa','Ligera','Irreverente','Cercana','Inesperada'],
+    connection:'En un mundo solemne, esta marca es un respiro. Las personas vuelven porque los hace sentir bien, y eso de por sí es poderoso.',
+    avoid:'La seriedad excesiva, el tono corporativo, mensajes pesados, el miedo a lo absurdo',
+    makeFeel:'Divertida · Enérgica · Feliz',
+    img:'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Everyman':{
+    aka:'El Chico de al Lado, el Ciudadano, el Realista',
+    tagline:'"All men and women are created equal."',
+    desire:'Pertenecer, conectar con otros, ser parte de algo',
+    goal:'Crear comunidad y ser accesible para todos',
+    fear:'Destacar de la manera equivocada, parecer pretenciosa o exclusiva',
+    weakness:'Puede perderse entre la multitud por no diferenciarse lo suficiente',
+    motivation:'Pertenencia, comunidad, autenticidad',
+    gift:'Confianza, inclusión, calidez genuina',
+    voice:'Casual, directa, sin pretensiones, como un amigo de confianza',
+    brands:'IKEA, Target, Levi\'s',
+    keywords:['Accesible','Honesta','Amigable','Real','Inclusiva','Sin pretensiones','Confiable'],
+    connection:'No intenta impresionar. Y precisamente eso es lo que la hace tan confiable. Las personas se sienten cómodas porque no las hace sentir menos.',
+    avoid:'El elitismo, el lujo ostentoso, el lenguaje técnico, la exclusividad',
+    makeFeel:'Incluida · Comprendida · Confiada',
+    img:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Caregiver':{
+    aka:'El Cuidador, el Protector, el Sanador',
+    tagline:'"Love your neighbour as yourself."',
+    desire:'Proteger y cuidar a los demás',
+    goal:'Hacer que las personas se sientan seguras, cuidadas y en buenas manos',
+    fear:'El egoísmo, la indiferencia, causar daño a otros',
+    weakness:'Puede percibirse como condescendiente o atraer a quienes abusan de su generosidad',
+    motivation:'Servicio, protección, generosidad',
+    gift:'Empatía, confianza, calidez genuina',
+    voice:'Cálida, empática, cercana, siempre orientada al otro',
+    brands:'Johnson & Johnson, UNICEF, Volvo',
+    keywords:['Empática','Generosa','Cálida','Atenta','Protectora','Confiable','Servicial'],
+    connection:'Las personas se sienten contenidas. Saben que esta marca se preocupa de verdad y eso se nota en cada detalle, en cada interacción.',
+    avoid:'La frialdad, la impersonalidad, los procesos automatizados, la indiferencia',
+    makeFeel:'Cuidada · Segura · Agradecida',
+    img:'https://images.unsplash.com/photo-1506014299253-3725319c0f69?w=900&h=600&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.78&fp-z=1.3&q=80'
+  },
+  'Ruler':{
+    aka:'El Líder, el Jefe, la Autoridad',
+    tagline:'"Power isn\'t everything. It\'s the only thing."',
+    desire:'Control, orden y prosperidad',
+    goal:'Crear excelencia y establecer el estándar que otros siguen',
+    fear:'El caos, perder el control, la mediocridad',
+    weakness:'Puede percibirse como rígida, distante o demasiado formal',
+    motivation:'Poder, excelencia, control',
+    gift:'Liderazgo, responsabilidad, refinamiento',
+    voice:'Segura, directa, refinada, siempre con autoridad',
+    brands:'Rolex, Mercedes-Benz, American Express',
+    keywords:['Segura','Autoritaria','Elegante','Sofisticada','Exigente','Exclusiva','Líder'],
+    connection:'Las personas acuden cuando quieren lo mejor. Esta marca les confirma que lo merecen y cumple esa promesa cada vez.',
+    avoid:'Lo ordinario, lo accesible en exceso, los errores visibles, la inconsistencia',
+    makeFeel:'Admirada · Abrumada · Imponente',
+    img:'https://images.unsplash.com/photo-1578925518470-4def7a0f08bb?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  },
+  'Creator':{
+    aka:'El Artista, el Innovador, el Visionario',
+    tagline:'"If it can be imagined, it can be created."',
+    desire:'Crear algo de valor duradero, dar forma a una visión',
+    goal:'Dar vida a algo extraordinario e inspirar a otros a hacer lo mismo',
+    fear:'La mediocridad, replicar lo que ya existe, la visión sin ejecución',
+    weakness:'Puede volverse perfeccionista o difícil de escalar',
+    motivation:'Originalidad, expresión, innovación',
+    gift:'Creatividad, visión, capacidad de inspirar',
+    voice:'Original, expresiva, detallista, apasionada por el oficio',
+    brands:'Adobe, LEGO, Apple',
+    keywords:['Original','Expresiva','Imaginativa','Ambiciosa','Perfeccionista','Innovadora','Valiente'],
+    connection:'Inspira el instinto creativo de las personas. Las hace sentir que también ellas pueden hacer algo que no existía antes.',
+    avoid:'Lo genérico, las tendencias vacías, copiar a otros, la producción sin propósito',
+    makeFeel:'Asombrada · Inspirada · Empoderada',
+    img:'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=900&h=600&fit=crop&crop=faces,edges&q=80'
+  }
+};
+
+var questions=[
+  {
+    intro:null,
+    text:function(b){return 'Estás hablando con alguien que acabas de conocer y te pregunta sobre lo que hace '+b+'. ¿Qué le dirías?';},
+    options:[
+      {text:'Hacer que la gente se sienta bien. Que todo sea un poco más simple y más luminoso.',a:['Innocent']},
+      {text:'Darle a las personas el conocimiento que necesitan para tomar mejores decisiones.',a:['Sage']},
+      {text:'Motivar a las personas a crecer y convertirse en su mejor versión.',a:['Hero']},
+      {text:'Crear cosas originales y tan únicas que no podrían venir de nadie más.',a:['Creator']}
+    ]
+  },
+  {
+    intro:null,
+    text:function(b){return '¿Cómo quieres que se sienta una persona que acaba de tener su primera experiencia con '+b+'?';},
+    options:[
+      {text:'Siente que alguien de verdad la entiende, siente calidez y se siente cuidada.',a:['Caregiver','Innocent']},
+      {text:'Emocionada e inspirada, acaba de descubrir un mundo nuevo.',a:['Explorer','Magician']},
+      {text:'Se siente más segura y confiada, acaba de subir de nivel.',a:['Sage']},
+      {text:'Llena de energía y con ganas de más, acaba de pasarla muy bien.',a:['Jester']}
+    ]
+  },
+  {
+    intro:function(b){return 'Quiero que pienses que '+b+' es una persona y acaba de llegar a una fiesta.';},
+    text:function(b){return '¿A cuál de estos invitados se parece?';},
+    options:[
+      {text:'Al que hace que todos se sientan incluidos y cómodos desde el primer momento.',a:['Everyman','Caregiver']},
+      {text:'Al que tiene a todos a su alrededor, escuchando cada palabra que dice.',a:['Sage','Magician']},
+      {text:'Al que tiene a todos muertos de la risa con sus historias.',a:['Jester']},
+      {text:'Al que acaba de volver de algún lugar increíble y no puede esperar para contarlo.',a:['Explorer','Outlaw']}
+    ]
+  },
+  {
+    intro:null,
+    text:function(b){return '¿Qué le das a las personas que no encuentran en ningún otro lado?';},
+    options:[
+      {text:'Una sensación real de pertenencia. Sienten que son parte de algo.',a:['Everyman']},
+      {text:'El valor para hacer cosas que antes no se atrevían a intentar.',a:['Hero','Outlaw']},
+      {text:'La sensación de ser verdaderamente queridos, vistos y apreciados.',a:['Lover']},
+      {text:'La convicción de que las cosas de verdad pueden cambiar para bien.',a:['Magician','Innocent']}
+    ]
+  },
+  {
+    intro:function(b){return 'Ya tenemos la esencia de '+b+', ahora toca vamos a poner esto en palabras.';},
+    text:function(b){return 'Quiero que leas las siguientes frases y escojas la que mejor completa esta frase: '+b+'___';},
+    options:[
+      {text:'Hace que tu día a día sea un poco más luminoso.',a:['Innocent','Jester']},
+      {text:'Te ayuda a entender el mundo con más claridad.',a:['Sage']},
+      {text:'Te acompaña a convertirte en quien estás destinado a ser.',a:['Hero','Magician']},
+      {text:'Llega a cambiar las reglas y a hacer las cosas diferente.',a:['Outlaw','Creator']}
+    ]
+  },
+  {
+    intro:null,
+    text:function(b){return 'Ahora quiero que leas las siguientes afirmaciones y escojas la que crees que '+b+' se identifica más:';},
+    options:[
+      {text:'"Todos merecen sentirse cuidados."',a:['Caregiver']},
+      {text:'"Te llevo a donde nunca has estado."',a:['Explorer']},
+      {text:'"Esta marca es para los que quieren algo real."',a:['Everyman']},
+      {text:'"Esta marca define los estándares que otras marcas siguen."',a:['Ruler']}
+    ]
+  },
+  {
+    intro:function(b){return 'Ponte en los zapatos de alguien que ya te conoce bien, alguien que te recomendaría sin pensarlo dos veces.';},
+    text:function(b){return 'Un cliente fiel le habla de '+b+' a un amigo, ¿Qué le dice?';},
+    options:[
+      {text:'"De verdad sabe lo que hace. Le tengo una confianza total."',a:['Sage']},
+      {text:'"Cada vez que interactúa con la marca, siempre me hace sentir bien."',a:['Innocent','Jester']},
+      {text:'"En todo lo que hace, se ve y siente la dedicación e importancia que le da."',a:['Caregiver']},
+      {text:'"No hay nada igual en el mercado. Es completamente original."',a:['Creator','Outlaw']}
+    ]
+  },
+  {
+    intro:null,
+    text:function(b){return 'Tenemos otro cliente fiel que también está hablando de '+b+'. ¿Qué podría estar diciendo de tu marca?';},
+    options:[
+      {text:'"Me empujó a hacer cosas que nunca pensé que podría."',a:['Hero','Explorer']},
+      {text:'"Siento que fue hecho justo para personas como yo."',a:['Everyman','Lover']},
+      {text:'"Es una experiencia premium. La diferencia se nota de inmediato."',a:['Ruler']},
+      {text:'"Hay algo en esto que se siente mágico. No sé cómo explicarlo."',a:['Magician']}
+    ]
+  },
+  {
+    intro:function(b){return 'A veces es más fácil empezar por lo que definitivamente no eres.';},
+    text:function(b){return '¿Qué definitivamente no es tu marca?';},
+    options:[
+      {text:'"Aburrida y predecible."',a:['Explorer','Outlaw','Creator']},
+      {text:'"Fría y corporativa."',a:['Caregiver','Innocent','Everyman']},
+      {text:'"Puro marketing, sin sustancia."',a:['Sage','Hero']},
+      {text:'"Del montón y olvidable."',a:['Ruler','Magician','Lover']}
+    ]
+  },
+  {
+    intro:null,
+    text:function(b){return 'Vamos ahora a encontrar el tono de voz de tu marca. De las siguientes frases quiero que elijas el estilo que más encaja con '+b+'.';},
+    options:[
+      {text:'Cálido y cercano. Como un mensaje de alguien que de verdad se preocupa por ti.',a:['Caregiver','Innocent','Everyman']},
+      {text:'Inteligente y claro. Primero van siempre los datos, siempre aprendes algo.',a:['Sage']},
+      {text:'Directo y contundente. Frases cortas, con mucha energía que te dan ganas de actuar.',a:['Hero','Outlaw']},
+      {text:'Juguetón e ingenioso. Siempre un poco inesperado, te saca una sonrisa.',a:['Jester','Creator']}
+    ]
+  },
+  {
+    intro:null,
+    text:function(b){return '¿Cuál de estas otras formas de hablar también podría ser '+b+'?';},
+    options:[
+      {text:'Elegante y poético. Palabras elegidas con cuidado, cada línea se siente intencional.',a:['Lover','Creator']},
+      {text:'Inspirador y visionario. Habla de grandes ideas y de lo que podría ser posible.',a:['Magician','Explorer']},
+      {text:'Seguro y con autoridad. El tono de alguien que claramente sabe lo que hace.',a:['Ruler']},
+      {text:'Real y con los pies en la tierra. Sin palabras rebuscadas, solo honesto y directo.',a:['Everyman','Outlaw']}
+    ]
+  },
+  {
+    intro:function(b){return 'Piensa en una situación en la que alguien compara '+b+' con otra opción y aun así te elige a '+b+'.';},
+    text:function(b){return 'Alguien está eligiendo entre tu marca y otra opción. ¿Cuál es la razón real por la que te elige?';},
+    options:[
+      {text:'Confía más en tu marca, la siente honesta y transparente.',a:['Sage','Everyman']},
+      {text:'Tu marca le genera una sensación que otros no logran generar.',a:['Lover','Magician','Innocent']},
+      {text:'Siente que tu marca lo impulsa y motiva, lo hace creer que el cielo es el límite.',a:['Hero']},
+      {text:'Tu marca se siente diferente a las demás, se siente más fresca, más atrevida, más viva.',a:['Creator','Outlaw','Explorer']}
+    ]
+  },
+  {
+    intro:function(b){return 'Cierra los ojos un segundo e imagina el color, la textura y el ambiente de '+b+'.';},
+    text:function(b){return 'Describe el look and feel de tu marca en cuatro palabras. ¿Cuál grupo encaja mejor?';},
+    options:[
+      {text:'Suave, cálido, delicado, seguro.',a:['Innocent','Caregiver'],img:'/brand-arquetype-quiz/images/q13/opcion1-suave.png'},
+      {text:'Atrevido, fuerte, activo, preciso.',a:['Hero','Explorer'],img:'/brand-arquetype-quiz/images/q13/opcion2-atrevido.png'},
+      {text:'Lujoso, refinado, pulido, elegante.',a:['Ruler','Lover'],img:'/brand-arquetype-quiz/images/q13/opcion3-lujoso.png'},
+      {text:'Juguetón, brillante, colorido, divertido.',a:['Jester'],img:'/brand-arquetype-quiz/images/q13/opcion4-jugueton.png'}
+    ]
+  },
+  {
+    intro:function(b){return 'Quédate en esa misma imagen mental un momento más.';},
+    text:function(b){return 'Otra pregunta de look and feel: ¿Cuál de estos grupos también podría ser tu marca?';},
+    options:[
+      {text:'Crudo, audaz, real, sin filtros.',a:['Outlaw'],img:'/brand-arquetype-quiz/images/q14/opcion1-crudo.png'},
+      {text:'Minimalista, limpio, honesto, sin pretensiones.',a:['Everyman','Sage'],img:'/brand-arquetype-quiz/images/q14/opcion2-minimalista.png'},
+      {text:'Original, artístico, expresivo, único.',a:['Creator'],img:'/brand-arquetype-quiz/images/q14/opcion3-original.png'},
+      {text:'Mágico, cinematográfico, onírico, envolvente.',a:['Magician'],img:'/brand-arquetype-quiz/images/q14/opcion4-magico.png'}
+    ]
+  },
+  {
+    intro:function(b){return 'Ahora toca pensar en por qué las personas realmente te eligen.';},
+    text:function(b){return 'Piensa en lo que ofrece tu marca. ¿Por qué pagan de verdad las personas que escogen tu marca?';},
+    options:[
+      {text:'Tranquilidad. El alivio de saber que están en buenas manos.',a:['Caregiver','Innocent']},
+      {text:'Un atajo para ser más estratégico o estar mejor informado.',a:['Sage']},
+      {text:'La emoción de algo nuevo, una experiencia fresca o una aventura.',a:['Explorer']},
+      {text:'Algo que les ayuda a destacar y expresar quiénes son.',a:['Creator','Outlaw']}
+    ]
+  },
+  {
+    intro:function(b){return 'Vamos a ir un paso más profundo: debajo de esa razón, ¿qué hay?';},
+    text:function(b){return 'Si vamos un poco más al fondo de esa decisión, ¿Qué más están comprando cuando eligen tu marca?';},
+    options:[
+      {text:'Una transformación real. Quieren salir del otro lado siendo diferentes.',a:['Magician','Hero']},
+      {text:'Alegría pura. Quieren sonreír y sentirse bien.',a:['Jester','Innocent']},
+      {text:'Estatus y calidad. Quieren lo mejor y lo saben.',a:['Ruler']},
+      {text:'Conexión. Quieren sentir que alguien los entiende de verdad.',a:['Lover','Everyman']}
+    ]
+  },
+  {
+    intro:function(b){return 'Antes de que exista algo nuevo con tu nombre, siempre hay una pregunta que te haces primero.';},
+    text:function(b){return 'Piensa en el momento en el que estás creando o construyendo el producto o oferta de tu marca para tus clientes, ¿Cuál es la pregunta principal que te preguntas?';},
+    options:[
+      {text:'"¿Esto hará la vida de mis clientes más simple y más alegre?"',a:['Innocent','Caregiver']},
+      {text:'"¿Es esto lo más preciso y confiable que puedo ofrecer?"',a:['Sage']},
+      {text:'"¿Esto lleva a las personas más lejos de lo que han llegado antes?"',a:['Hero','Explorer']},
+      {text:'"¿Alguien ha hecho algo remotamente parecido a esto antes?"',a:['Creator','Outlaw','Magician']}
+    ]
+  },
+  {
+    intro:function(b){return 'Imagina el primer anuncio que lanzarías si el presupuesto no fuera un problema.';},
+    text:function(b){return 'Tu marca lanza una campaña. ¿Cuál de estos mensajes encaja más?';},
+    options:[
+      {text:'"La vida está bien. Aquí tu recordatorio para que la disfrutes."',a:['Innocent','Jester']},
+      {text:'"Esto es lo que la mayoría no sabe, pero tú deberías saber."',a:['Sage']},
+      {text:'"Eres más fuerte de lo que crees. Demuéstralo."',a:['Hero']},
+      {text:'"Las reglas las hicieron otros. Tú no tienes que seguirlas."',a:['Outlaw']}
+    ]
+  },
+  {
+    intro:function(b){return 'Otra idea de campaña, para confirmar el patrón.';},
+    text:function(b){return 'Otra campaña. Otro mensaje posible. ¿Cuál suena más a tu marca?';},
+    options:[
+      {text:'"Imagina cómo podría verse tu vida. Ahora la construyo contigo."',a:['Magician']},
+      {text:'"Hecho para personas reales. Sin pretensiones, sin relleno."',a:['Everyman']},
+      {text:'"Porque mereces sentirte cuidado."',a:['Caregiver']},
+      {text:'"Ve a donde nunca has ido. Aquí te muestro el camino."',a:['Explorer']}
+    ]
+  },
+  {
+    intro:function(b){return 'Última parte: toca hablar de tu equipo, hacia dónde vas y quién eres en el fondo. Cambia de lado del mostrador un momento, piensa puertas adentro.';},
+    text:function(b){return '¿Qué resultado te haría sentir genuinamente orgullosa detrás de tu marca?';},
+    options:[
+      {text:'Ver que los clientes vuelven una y otra vez con una gran sonrisa.',a:['Innocent','Jester','Caregiver']},
+      {text:'Ser reconocida como el nombre más confiable y creíble del sector.',a:['Sage','Ruler']},
+      {text:'Que un cliente diga "esta marca cambió mi vida".',a:['Magician','Hero']},
+      {text:'Crear algo tan original que los competidores no puedan copiarlo.',a:['Creator']}
+    ]
+  },
+  {
+    intro:function(b){return 'Avanza cinco años en el tiempo y mira hacia atrás.';},
+    text:function(b){return 'Imagina tu marca en 5 años. ¿Cómo se ve el éxito?';},
+    options:[
+      {text:'Millones de personas que se sienten un poco más felices gracias a ti.',a:['Innocent','Caregiver','Jester']},
+      {text:'Ser la referencia definitiva en la que todos confían.',a:['Sage','Ruler']},
+      {text:'Haber encendido un movimiento o cambiado cómo funciona una industria.',a:['Outlaw','Magician','Explorer']},
+      {text:'Un legado de trabajo tan bueno que se sigue mencionando y admirando.',a:['Creator','Hero']}
+    ]
+  },
+  {
+    intro:function(b){return 'Piensa en marcas que ya conoces bien, no en la tuya: solo en cómo te hacen sentir cuando las ves.';},
+    text:function(b){return '¿Cuál de estas marcas se siente como una prima cercana de la tuya?';},
+    options:[
+      {text:'Coca-Cola o Dove: cálidas, optimistas, que hacen sentir bien.',a:['Innocent','Caregiver']},
+      {text:'Nike o Cruz Roja: con propósito claro, que empoderan.',a:['Hero']},
+      {text:'Google o The Economist: inteligentes, informativas, confiables.',a:['Sage']},
+      {text:'Harley-Davidson o Virgin: atrevidas, rebeldes, que rompen las reglas.',a:['Outlaw']}
+    ]
+  },
+  {
+    intro:function(b){return 'Una comparación más, por si la anterior se quedó corta.';},
+    text:function(b){return '¿Y cuál de estas otras también podría serlo?';},
+    options:[
+      {text:'Disney o TED: visionarias, inspiradoras, transformadoras.',a:['Magician']},
+      {text:'IKEA o McDonald\'s: amigables, accesibles, sin pretensiones.',a:['Everyman']},
+      {text:'Tiffany o Godiva: hermosas, sensuales, íntimas.',a:['Lover']},
+      {text:'LEGO o Adobe: originales, creativas, expresivas.',a:['Creator']}
+    ]
+  },
+  {
+    intro:function(b){return 'Última pregunta. Imagina que puedes escuchar lo que la gente dice de tu marca cuando no estás presente.';},
+    text:function(b){return '¿Qué dirían siempre de ella?';},
+    options:[
+      {text:'"Siempre sabe cómo hacerte sentir mejor."',a:['Caregiver','Innocent']},
+      {text:'"Te desafía y te hace querer ser mejor."',a:['Hero','Sage']},
+      {text:'"Es divertida de tener cerca. Hace todo más disfrutable."',a:['Jester','Everyman']},
+      {text:'"Es única. Literalmente no hay nadie más como ella."',a:['Creator','Outlaw','Magician']}
+    ]
+  }
+];
+
+var descMap={
+  'Innocent':function(b){return b+' tiene el don más difícil de sostener: hace que la vida se sienta bien. Con la habilidad de encontrar lo luminoso incluso dentro de la complejidad. Eso es contagioso. Y la gente vuelve por eso.'},
+  'Sage':function(b){return b+' es la voz a la que acudes cuando quieres entender algo de verdad. La verdad completa, sin atajos. Construye confianza siendo consistentemente honesta, precisa y útil. Y en un mundo lleno de ruido, eso vale mucho.'},
+  'Explorer':function(b){return b+' vive en el filo entre lo conocido y lo desconocido. Le habla a esa parte de las personas que sabe que hay más, que todavía quiere descubrir, que nunca va a conformarse con lo ordinario.'},
+  'Outlaw':function(b){return b+' llegó a romper las reglas. A propósito. Le da a su audiencia algo valioso: permiso. Permiso para cuestionar lo establecido, para hacer las cosas a su manera, para salirse del guión que alguien más escribió.'},
+  'Magician':function(b){return b+' hace que las personas crean en lo que todavía no pueden ver. No solo vende: crea momentos que se sienten genuinamente transformadores. La gente sale distinta de como entró.'},
+  'Hero':function(b){return b+' empuja a las personas a ser su mejor versión. No desde la comodidad, sino desde el reto. Cada interacción se siente como una invitación a levantarse, intentarlo más fuerte y demostrar de qué están hechas.'},
+  'Lover':function(b){return b+' se construye sobre la conexión. Hace que las personas se sientan vistas, deseadas y profundamente comprendidas. Esa sensación de ser reconocido es difícil de resistir. Más difícil aún de olvidar.'},
+  'Jester':function(b){return b+' trae la diversión. Le recuerda a las personas que la vida no tiene que ser tan seria, tan pesada, tan llena de urgencia. Y vuelven, siempre, porque los hace sentir bien.'},
+  'Everyman':function(b){return b+' es para todos. Y lo sabe. Nunca intenta demasiado, nunca mira a nadie de arriba abajo. Se gana la lealtad siendo exactamente lo que dice ser: real.'},
+  'Caregiver':function(b){return b+' cuida de verdad. Y las personas lo sienten en cada detalle, en cada interacción, en cada momento en que podrías haber hecho menos y elegiste hacer más. Esa generosidad es lo que hace que sus clientes sean tan fieles.'},
+  'Ruler':function(b){return b+' establece el estándar. Las personas acuden a él porque quieren lo mejor, y '+b+' cumple esa promesa cada vez. Lo hace a propósito. Siempre.'},
+  'Creator':function(b){return b+' está impulsada por la originalidad. Va adelante de las tendencias, nunca detrás. Crea cosas que todavía no existían. E inspira a su audiencia a atreverse a hacer lo mismo.'}
+};
+
+function isValidEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
+function updateStartBtn(){
+  var name=document.getElementById('brand-name-input').value.trim();
+  var email=document.getElementById('email-input').value.trim();
+  document.getElementById('start-btn').disabled=name.length<2||!isValidEmail(email);
+}
+document.getElementById('brand-name-input').addEventListener('input',updateStartBtn);
+document.getElementById('email-input').addEventListener('input',updateStartBtn);
+document.getElementById('brand-name-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter')document.getElementById('email-input').focus();
+});
+document.getElementById('email-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!document.getElementById('start-btn').disabled)startQuiz();
+});
+
+function startQuiz(){
+  brandName=document.getElementById('brand-name-input').value.trim();
+  userEmail=document.getElementById('email-input').value.trim();
+  answers=new Array(questions.length).fill(null);
+  currentQ=0; startTime=new Date();
+  showScreen('screen-quiz'); renderQuestion();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion(){
+  var q=questions[currentQ];
+  document.getElementById('q-label').textContent='Pregunta '+(currentQ+1)+' de '+questions.length;
+  var introEl=document.getElementById('q-intro');
+  var introText=q.intro?q.intro(brandName):'';
+  introEl.textContent=introText;
+  introEl.hidden=!introText;
+  document.getElementById('q-text').textContent=q.text(brandName);
+  document.getElementById('progress-bar').style.width=(currentQ/questions.length*100)+'%';
+  var hasImages=q.options.some(function(o){return !!o.img;});
+  var list=document.getElementById('options-list'); list.innerHTML='';
+  list.className='options'+(hasImages?' options-visual':'');
+  q.options.forEach(function(opt,i){
+    var btn=document.createElement('button');
+    var selected=answers[currentQ]===i;
+    if(opt.img){
+      btn.className='option-btn has-image'+(selected?' selected':'');
+      btn.innerHTML='<img class="option-img" src="'+opt.img+'" alt="">'+
+        '<span class="option-body"><span class="radio-circle"><span class="checkmark"></span></span><span class="option-label">'+opt.text+'</span></span>';
+    } else {
+      btn.className='option-btn'+(selected?' selected':'');
+      btn.innerHTML='<span class="radio-circle"><span class="checkmark"></span></span><span class="option-label">'+opt.text+'</span>';
+    }
+    btn.onclick=function(){selectOption(i);};
+    list.appendChild(btn);
+  });
+  var hasAnswer=answers[currentQ]!==null;
+  var nextBtn=document.getElementById('next-btn');
+  nextBtn.disabled=!hasAnswer;
+  nextBtn.textContent=currentQ===questions.length-1?'Ver mis resultados ✦':'Siguiente →';
+  document.getElementById('back-btn').style.display=currentQ===0?'none':'';
+  document.getElementById('hint-text').textContent=hasAnswer?'':'Elige la que se sienta más verdadera';
+}
+
+function selectOption(i){
+  answers[currentQ]=i;
+  document.querySelectorAll('.option-btn').forEach(function(btn,idx){
+    var base='option-btn'+(btn.classList.contains('has-image')?' has-image':'');
+    btn.className=base+(idx===i?' selected':'');
+  });
+  document.getElementById('next-btn').disabled=false;
+  document.getElementById('hint-text').textContent='';
+}
+
+function goNext(){
+  if(answers[currentQ]===null)return;
+  if(currentQ<questions.length-1){currentQ++;renderQuestion();}
+  else computeAndSend();
+}
+
+function goBack(){if(currentQ>0){currentQ--;renderQuestion();}}
+
+function computeAndSend(){
+  var scores={};
+  archetypes.forEach(function(a){scores[a]=0;});
+  questions.forEach(function(q,qi){
+    if(answers[qi]!==null){
+      var sel=q.options[answers[qi]];
+      var w=1/sel.a.length;
+      sel.a.forEach(function(a){scores[a]+=w;});
+    }
+  });
+  var sorted=archetypes.slice().sort(function(a,b){return scores[b]-scores[a];});
+  topArchetype=sorted[0];
+  var runnerUp=sorted[1];
+  var minutesTaken=Math.round((new Date()-startTime)/60000);
+  var info=archetypeInfo[topArchetype];
+  var payload={
+    timestamp: new Date().toLocaleString('es-ES'),
+    brandName: brandName,
+    email: userEmail,
+    primaryArchetype: topArchetype,
+    secondaryArchetype: runnerUp,
+    scorePrimary: Math.round(scores[sorted[0]]*10),
+    scoreSecondary: Math.round(scores[sorted[1]]*10),
+    scores: {},
+    timeTaken: minutesTaken+' min',
+    archetypeAka: info.aka,
+    archetypeTagline: info.tagline,
+    archetypeDescription: descMap[topArchetype](brandName),
+    archetypeVoice: info.voice,
+    archetypeKeywords: info.keywords.join(', '),
+    secondaryArchetypeAka: archetypeInfo[runnerUp].aka
+  };
+  archetypes.forEach(function(a){ payload.scores[a]=Math.round(scores[a]*10); });
+  lastResultPayload=payload;
+  pdfPromise=null;
+  document.getElementById('result-card').innerHTML = buildResultCardHtml(sorted, scores);
+  showScreen('screen-result');
+
+  // Google Sheet: solo la fila. El correo con PDF sale por /api/send-result (skipEmail evita un correo duplicado desde Apps Script).
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(Object.assign({}, payload, {skipEmail:true}))
+  }).catch(function(){});
+  sendResultEmail();
+}
+
+var pdfPromise=null;
+// PDF de una sola página larga con el ancho de la pantalla: sin cortes y con los mismos visuales.
+function buildPdfBase64(){
+  if(pdfPromise) return pdfPromise;
+  pdfPromise=new Promise(function(resolve){
+    if(typeof html2pdf === 'undefined'){ pdfPromise=null; resolve(null); return; }
+    var el=document.getElementById('result-card');
+    var w=el.offsetWidth, h=el.scrollHeight, pad=10;
+    var mm=function(px){ return px*25.4/96; };
+    // Vercel limita el body a 4.5 MB: si el PDF no cabe, baja escala y calidad.
+    var tries=[[2,0.92],[1.5,0.85],[1.2,0.8]];
+    (function attempt(i){
+      var scale=Math.min(tries[i][0], Math.sqrt(16e6/(w*h)), 16000/h);
+      html2pdf().set({
+        margin: pad,
+        image: { type: 'jpeg', quality: tries[i][1] },
+        html2canvas: { scale: scale, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: [mm(w)+2*pad, mm(h+40)+2*pad], orientation: 'portrait' },
+        pagebreak: { mode: ['css'] }
+      }).from(el).outputPdf('datauristring').then(function(uri){
+        var b64=uri.split(',')[1];
+        if(b64.length>3.9e6 && i<tries.length-1) attempt(i+1); else resolve(b64);
+      }).catch(function(err){
+        console.error('Error generando PDF:', err);
+        pdfPromise=null;
+        resolve(null);
+      });
+    })(0);
+  });
+  return pdfPromise;
+}
+
+function downloadPdf(){
+  buildPdfBase64().then(function(b64){
+    if(!b64){ alert('No se pudo generar el PDF. Intenta de nuevo.'); return; }
+    var bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+    a.download='resultado-arquetipo-'+(brandName.replace(/[^\w-]+/g,'-')||'blumaa')+'.pdf';
+    a.click();
+  });
+}
+
+var archetypeDeep = {
+  "Innocent": {
+    "matters": [
+      "La simplicidad por encima de la complejidad",
+      "La verdad por encima de las tácticas",
+      "La claridad por encima del caos",
+      "Sentirse bien, hacer el bien y actuar desde el bien"
+    ],
+    "voiceSound": [
+      "Clara, cálida y alentadora",
+      "Guiada por valores, sin ser moralista",
+      "Esperanzadora, tranquilizadora y estable",
+      "Amable sin ser débil"
+    ],
+    "content": [
+      "Tranquilizar a su audiencia y mostrarle que las cosas pueden ser más fáciles",
+      "Hablar de paz, alineación y valores",
+      "Enfocarse en lo que es posible sin generar presión",
+      "Ofrecer orientación sin abrumar"
+    ],
+    "examples": [
+      "“No tienes que hacerlo todo de una vez.”",
+      "“Tu negocio también puede sentirse bien.”",
+      "“Hay una forma más simple de hacerlo.”",
+      "“No necesitas más ruido. Necesitas claridad.”"
+    ]
+  },
+  "Hero": {
+    "matters": [
+      "El movimiento por encima de la motivación",
+      "El progreso por encima de la perfección",
+      "La fuerza que nace de la acción",
+      "La integridad, la determinación y el crecimiento"
+    ],
+    "voiceSound": [
+      "Directa, firme y segura",
+      "De apoyo, pero sin rodeos",
+      "Intencional, motivadora y clara",
+      "Con una energía de “vamos a hacerlo”"
+    ],
+    "content": [
+      "Hablar de lo que tiene que suceder y de cómo hacerlo",
+      "Llamar a las personas a tomar acción real",
+      "Compartir aprendizajes desde la experiencia vivida",
+      "Crear estructura, pasos y marcos de trabajo"
+    ],
+    "examples": [
+      "“Deja de esperar el momento perfecto. Empieza.”",
+      "“Aquí está lo que tienes que hacer.”",
+      "“El progreso requiere acción.”",
+      "“No necesitas más motivación. Necesitas un plan.”",
+      "“Vamos. Hagámoslo.”"
+    ]
+  },
+  "Outlaw": {
+    "matters": [
+      "La verdad por encima de la tradición",
+      "La libertad por encima de encajar",
+      "Señalar lo que no funciona y hacer avanzar a las personas",
+      "La disrupción con propósito"
+    ],
+    "voiceSound": [
+      "Audaz, provocadora y sin filtros",
+      "Honesta, directa y emocional",
+      "Segura, con un poco de actitud",
+      "Aguda, expresiva y desafiante"
+    ],
+    "content": [
+      "Señalar las tonterías, contradicciones o ideas obsoletas de una industria",
+      "Decir lo que otros no se atreven a decir",
+      "Hablar desde la experiencia con intensidad y claridad",
+      "Dar permiso para cuestionar, desaprender y reconstruir"
+    ],
+    "examples": [
+      "“No necesitas seguir haciendo las cosas así solo porque siempre se han hecho así.”",
+      "“Voy a decir lo que nadie quiere decir.”",
+      "“Esta regla ya no tiene sentido.”",
+      "“Deja de construir una marca que se parece a todas las demás.”",
+      "“Cuestiona lo que te enseñaron.”"
+    ]
+  },
+  "Explorer": {
+    "matters": [
+      "La libertad por encima de la conformidad",
+      "La alineación por encima de las expectativas",
+      "La originalidad, el descubrimiento y la verdad personal",
+      "La profundidad, la evolución y el permiso para cambiar de rumbo"
+    ],
+    "voiceSound": [
+      "Reflexiva, curiosa e inspiradora",
+      "Con los pies en la tierra, pero abierta a posibilidades",
+      "Evocadora, honesta y ligeramente poética",
+      "Menos “haz esto” y más “¿qué pasaría si…?”"
+    ],
+    "content": [
+      "Compartir aprendizajes de descubrimientos y experimentos personales",
+      "Cuestionar las ideas convencionales sobre el éxito",
+      "Hacer preguntas y proponer reflexiones",
+      "Inspirar a las personas a confiar en su propio camino"
+    ],
+    "examples": [
+      "“¿Y si tu camino no tiene que parecerse al de nadie más?”",
+      "“Estoy descubriendo qué significa el éxito para mí.”",
+      "“Quizás no necesitas otro plan. Quizás necesitas explorar.”",
+      "“Puedes cambiar de dirección.”",
+      "“Tu camino no tiene que tener sentido para los demás.”"
+    ]
+  },
+  "Creator": {
+    "matters": [
+      "La originalidad por encima de las tendencias",
+      "La expresión por encima de la replicación",
+      "La estética con significado y el diseño intencional",
+      "El proceso, el propósito y el arte"
+    ],
+    "voiceSound": [
+      "Reflexiva, profunda y expresiva",
+      "Un poco poética y visual",
+      "Atenta a las emociones",
+      "Única, con una identidad claramente reconocible"
+    ],
+    "content": [
+      "Mostrar lo que ocurre detrás de escena",
+      "Hablar de creatividad, intuición y conexión",
+      "Dejar que el diseño y las palabras hablen por sí mismos",
+      "Crear marcos, conceptos y recursos visuales nuevos"
+    ],
+    "examples": [
+      "“Quería crear algo que se sintiera como esto.”",
+      "“La estética también comunica.”",
+      "“Este concepto empezó como una idea y terminó convirtiéndose en…”",
+      "“No quería copiar lo que ya existía. Quería crear algo propio.”",
+      "“Así es como se ve una idea cuando toma forma.”"
+    ]
+  },
+  "Sage": {
+    "matters": [
+      "La verdad por encima de la popularidad",
+      "La claridad por encima del ruido",
+      "La sustancia, la estructura y el pensamiento a largo plazo",
+      "Compartir ideas que empoderen a otras personas"
+    ],
+    "voiceSound": [
+      "Calmada, sólida y reflexiva",
+      "Curiosa y precisa",
+      "Profunda sin buscar llamar la atención",
+      "Estructurada y con contenido"
+    ],
+    "content": [
+      "Explicar conceptos complejos de forma sencilla",
+      "Compartir marcos, ideas y reflexiones filosóficas",
+      "Plantear preguntas más profundas",
+      "Evitar el lenguaje de moda para buscar una claridad que perdure"
+    ],
+    "examples": [
+      "“Aquí está lo que realmente está pasando.”",
+      "“Vamos a desglosarlo.”",
+      "“La pregunta más importante no es esta. Es esta otra.”",
+      "“No necesitas seguir la tendencia. Necesitas entender el principio.”",
+      "“Una vez que entiendes esto, todo lo demás empieza a tener sentido.”"
+    ]
+  },
+  "Ruler": {
+    "matters": [
+      "La estabilidad por encima de la espontaneidad",
+      "La estrategia por encima del ruido",
+      "Liderar con el ejemplo",
+      "El legado, la consistencia y el crecimiento con los pies en la tierra"
+    ],
+    "voiceSound": [
+      "Clara, segura y con autoridad",
+      "Asertiva de manera reflexiva",
+      "Práctica, sólida y bien estructurada",
+      "Más “así es cómo se hace” que “esta es la razón”"
+    ],
+    "content": [
+      "Compartir sistemas, marcos de trabajo e ideas de alto nivel",
+      "Mostrar capacidad de decisión y autoridad",
+      "Hablar de sostenibilidad, profesionalismo y estructura",
+      "Construir credibilidad al aportar orden a la complejidad"
+    ],
+    "examples": [
+      "“Esta es la estructura que necesitas.”",
+      "“Así es como construimos algo que puede crecer.”",
+      "“Primero ponemos orden. Después crecemos.”",
+      "“Una marca sólida necesita una estrategia sólida.”",
+      "“Aquí está el sistema que uso.”"
+    ]
+  },
+  "Lover": {
+    "matters": [
+      "La profundidad por encima de los datos",
+      "La conexión por encima del rendimiento",
+      "Sentirse bien en el trabajo y en las relaciones",
+      "La resonancia emocional, la belleza y la alineación"
+    ],
+    "voiceSound": [
+      "Cálida, expresiva y emocional",
+      "Íntima, rica e invitante",
+      "Reflexiva y emocionalmente inteligente",
+      "Evoca deseo, anhelo y verdad personal"
+    ],
+    "content": [
+      "Hablar desde el corazón",
+      "Compartir intimidad, belleza y vulnerabilidad",
+      "Escribir como si hablara con una sola persona",
+      "Priorizar la energía, los valores y las relaciones por encima del alcance"
+    ],
+    "examples": [
+      "“Quiero que tu marca se sienta como tú.”",
+      "“Hay una diferencia entre que algo funcione y que se sienta bien.”",
+      "“Construyamos algo que quieras mirar todos los días.”",
+      "“Tu audiencia debería sentir algo cuando entra en contacto con tu marca.”",
+      "“No se trata solo de lo que dices. Se trata de cómo haces sentir a las personas.”"
+    ]
+  },
+  "Caregiver": {
+    "matters": [
+      "El servicio por encima del protagonismo",
+      "La confianza por encima de las tácticas",
+      "La seguridad emocional, la consistencia y el cuidado",
+      "Empoderar a otros con integridad"
+    ],
+    "voiceSound": [
+      "Cálida, protectora y estable",
+      "Calmada, sólida y con espacio para respirar",
+      "Motivadora sin presionar",
+      "De apoyo, sincera y clara"
+    ],
+    "content": [
+      "Ofrecer orientación y ánimo",
+      "Compartir herramientas y recursos útiles",
+      "Hablar desde la experiencia con empatía",
+      "Crear espacio para las emociones y las necesidades de otras personas"
+    ],
+    "examples": [
+      "“Estoy aquí para ayudarte a hacerlo más fácil.”",
+      "“No tienes que resolverlo todo sola.”",
+      "“Aquí tienes una herramienta que puede ayudarte.”",
+      "“Vamos paso a paso.”",
+      "“Quiero que tengas algo que realmente puedas usar.”"
+    ]
+  },
+  "Jester": {
+    "matters": [
+      "La alegría por encima del juicio",
+      "El humor por encima de la jerarquía",
+      "La perspectiva, el juego y decir la verdad de forma creativa",
+      "Decir lo que otros no dicen, pero con estilo"
+    ],
+    "voiceSound": [
+      "Divertida, rápida e ingeniosa",
+      "Aguda, juguetona y capaz de desarmar",
+      "Sorprendentemente sabia",
+      "Casual, con un subtexto de “sé exactamente lo que estoy haciendo”"
+    ],
+    "content": [
+      "Burlarse de los clichés de la industria y de los mensajes demasiado serios",
+      "Usar el humor para enseñar, revelar o desafiar",
+      "Dar la vuelta al guion",
+      "Hacer que los contenidos serios sean más cercanos y frescos"
+    ],
+    "examples": [
+      "“Otro día, otro experto diciéndote que necesitas publicar cinco veces al día.”",
+      "“Vamos a dejar de hacer como si esto fuera más complicado de lo que es.”",
+      "“Sí, tu logo importa. No, no va a salvar tu negocio.”",
+      "“Aquí va la verdad que nadie pidió.”",
+      "“Hagámoslo divertido.”"
+    ]
+  },
+  "Magician": {
+    "matters": [
+      "La alineación por encima de la ambición",
+      "La comprensión por encima de la información",
+      "La transformación profunda, no el cambio superficial",
+      "Cerrar la brecha entre lo que es y lo que es posible"
+    ],
+    "voiceSound": [
+      "Reflexiva, profunda y a menudo poética",
+      "Clara y con los pies en la tierra, incluso al hablar de grandes ideas",
+      "Empoderadora y ligeramente mística",
+      "Usa marcos, metáforas y cambios de perspectiva"
+    ],
+    "content": [
+      "Hablar de posibilidades, identidad y alineación",
+      "Presentar cambios de perspectiva con un lenguaje aterrizado",
+      "Compartir transformaciones vividas y filosofías personales",
+      "Usar un lenguaje que desbloquee nuevas formas de comprender"
+    ],
+    "examples": [
+      "“Lo que cambia primero no es lo que haces. Es cómo lo ves.”",
+      "“Cuando cambia tu perspectiva, cambia lo que es posible.”",
+      "“No necesitas convertirte en otra persona. Necesitas volver a ti.”",
+      "“Hay una versión de tu negocio que todavía no has visto.”",
+      "“La transformación empieza cuando empiezas a ver algo diferente.”"
+    ]
+  },
+  "Everyman": {
+    "matters": [
+      "La honestidad por encima del hype",
+      "La pertenencia por encima del estatus",
+      "La ayuda práctica por encima de la apariencia",
+      "Ser cercano y relatable, no aspiracional"
+    ],
+    "voiceSound": [
+      "Amigable, sencilla y conversacional",
+      "Tranquilizadora, sin endulzar demasiado las cosas",
+      "Honesta, humilde e inclusiva",
+      "Clara, real y ligeramente casual"
+    ],
+    "content": [
+      "Compartir historias familiares y humanas",
+      "Hablar con la audiencia, no desde una posición superior",
+      "Normalizar la parte desordenada del proceso",
+      "Dar consejos simples y sólidos, sin ego"
+    ],
+    "examples": [
+      "“Yo también estuve ahí.”",
+      "“No necesitas tenerlo todo resuelto.”",
+      "“Esto es lo que me habría gustado saber antes.”",
+      "“Vamos a hacerlo sencillo y útil.”",
+      "“Mantengámoslo simple, honesto y algo que realmente puedas usar.”"
+    ]
+  }
+}
+;
+
+function buildResultCardHtml(sorted, scores){
+  var info=archetypeInfo[topArchetype];
+  var runnerUp=sorted[1];
+  var ruInfo=archetypeInfo[runnerUp];
+  var keywordsHtml=info.keywords.map(function(k){return '<span class="result-keyword">'+k+'</span>';}).join('');
+  var ruKeywordsHtml=ruInfo.keywords.map(function(k){return '<span class="result-keyword">'+k+'</span>';}).join('');
+  var deep=archetypeDeep[topArchetype];
+  var ruDeep=archetypeDeep[runnerUp];
+  function bulletsHtml(arr){
+    return '<div class="result-deep-box">'+arr.map(function(x){return '<div class="result-deep-item">'+x+'</div>';}).join('')+'</div>';
+  }
+  var starSvg='<img class="result-star-svg" src="data:image/png;base64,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" alt="">';
+  return '<div class="result-hero" role="img" aria-label="'+topArchetype+'" style="background-image:url(\''+info.img+'\')"></div>'+
+    starSvg+
+    '<div class="result-badge">Tu arquetipo de marca</div>'+
+    '<div class="result-archetype">'+archetypeNombreEs[topArchetype]+' (The '+topArchetype+')</div>'+
+    '<div class="result-aka">'+info.aka+'</div>'+
+    '<div class="result-tagline">'+info.tagline+'</div>'+
+    '<div class="result-desc">'+descMap[topArchetype](brandName)+'</div>'+
+    '<div class="result-section-header">La personalidad de tu marca</div>'+
+    '<div class="result-keywords">'+keywordsHtml+'</div>'+
+    '<div class="result-section-header">La psicología detrás</div>'+
+    '<div class="result-grid">'+
+      '<div class="result-field"><div class="result-field-label">Deseo central</div><div class="result-field-value">'+info.desire+'</div></div>'+
+      '<div class="result-field"><div class="result-field-label">Objetivo</div><div class="result-field-value">'+info.goal+'</div></div>'+
+      '<div class="result-field"><div class="result-field-label">Mayor temor</div><div class="result-field-value">'+info.fear+'</div></div>'+
+      '<div class="result-field"><div class="result-field-label">Debilidad</div><div class="result-field-value">'+info.weakness+'</div></div>'+
+    '</div>'+
+    '<div class="result-section-header">Cómo conecta con su audiencia</div>'+
+    '<div class="result-connection">'+info.connection+'</div>'+
+    '<div class="result-section-header">Hace sentir a tu audiencia</div>'+
+    '<div class="result-feel"><p class="result-feel-value">'+info.makeFeel+'</p></div>'+
+    '<div class="result-section-header">Voz, tono y contenido</div>'+
+    '<div class="result-grid">'+
+      '<div class="result-field full yellow"><div class="result-field-label">Estilo de comunicación</div><div class="result-field-value">'+info.voice+'</div></div>'+
+      '<div class="result-field full yellow"><div class="result-field-label">Qué evitar</div><div class="result-field-value">'+info.avoid+'</div></div>'+
+    '</div>'+
+    '<div class="result-section-header">Lo que le importa a tu marca</div>'+
+    bulletsHtml(deep.matters)+
+    '<div class="result-section-header">Cómo debería sonar tu voz</div>'+
+    bulletsHtml(deep.voiceSound)+
+    '<div class="result-section-header">En tu contenido, procura</div>'+
+    bulletsHtml(deep.content)+
+    '<div class="result-section-header">Frases que podrían ser tuyas</div>'+
+    bulletsHtml(deep.examples)+
+    '<div class="divider"></div>'+
+    '<div class="result-badge" style="margin-top:0.5rem">Tu arquetipo secundario</div>'+
+    '<div class="result-hero" role="img" aria-label="'+runnerUp+'" style="margin-top:1rem;background-image:url(\''+ruInfo.img+'\')"></div>'+
+    '<div class="result-archetype" style="font-size:26px">'+archetypeNombreEs[runnerUp]+' (The '+runnerUp+')</div>'+
+    '<div class="result-aka">'+ruInfo.aka+'</div>'+
+    '<div class="result-tagline">'+ruInfo.tagline+'</div>'+
+    '<div class="result-section-header">La personalidad de tu marca</div>'+
+    '<div class="result-keywords">'+ruKeywordsHtml+'</div>'+
+    '<div class="result-section-header">La psicología detrás</div>'+
+    '<div class="result-grid">'+
+      '<div class="result-field"><div class="result-field-label">Deseo central</div><div class="result-field-value">'+ruInfo.desire+'</div></div>'+
+      '<div class="result-field"><div class="result-field-label">Objetivo</div><div class="result-field-value">'+ruInfo.goal+'</div></div>'+
+      '<div class="result-field"><div class="result-field-label">Mayor temor</div><div class="result-field-value">'+ruInfo.fear+'</div></div>'+
+      '<div class="result-field"><div class="result-field-label">Debilidad</div><div class="result-field-value">'+ruInfo.weakness+'</div></div>'+
+    '</div>'+
+    '<div class="result-section-header">Cómo conecta con su audiencia</div>'+
+    '<div class="result-connection">'+ruInfo.connection+'</div>'+
+    '<div class="result-section-header">Hace sentir a tu audiencia</div>'+
+    '<div class="result-feel"><p class="result-feel-value">'+ruInfo.makeFeel+'</p></div>'+
+    '<div class="result-section-header">Voz, tono y contenido</div>'+
+    '<div class="result-grid">'+
+      '<div class="result-field full yellow"><div class="result-field-label">Estilo de comunicación</div><div class="result-field-value">'+ruInfo.voice+'</div></div>'+
+      '<div class="result-field full yellow"><div class="result-field-label">Qué evitar</div><div class="result-field-value">'+ruInfo.avoid+'</div></div>'+
+    '</div>'+
+    '<div class="result-section-header">Lo que le importa a tu marca</div>'+
+    bulletsHtml(ruDeep.matters)+
+    '<div class="result-section-header">Cómo debería sonar tu voz</div>'+
+    bulletsHtml(ruDeep.voiceSound)+
+    '<div class="result-section-header">En tu contenido, procura</div>'+
+    bulletsHtml(ruDeep.content)+
+    '<div class="result-section-header">Frases que podrían ser tuyas</div>'+
+    bulletsHtml(ruDeep.examples);
+
+}
+
+
+
+function sendResultEmail(){
+  var status=document.getElementById('email-status');
+  status.className='email-status';
+  status.textContent='Preparando tu PDF y enviándolo...';
+  status.style.display='block';
+  var p=lastResultPayload||{};
+  buildPdfBase64().then(function(pdf){
+    if(!pdf) throw new Error('No se generó el PDF');
+    return fetch('/api/send-result', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({email:p.email, brandName:p.brandName, primaryArchetype:p.primaryArchetype, archetypeTagline:p.archetypeTagline, pdfBase64:pdf})
+    });
+  })
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      status.className='email-status ok';
+      status.textContent='Resultado enviado a '+userEmail+'. Revisa tu bandeja de entrada.';
+    })
+    .catch(function(err){
+      status.className='email-status err';
+      status.textContent='No se pudo enviar el correo. Intenta de nuevo con "Enviar por correo" o escríbenos a hello@blumaagrowth.com.';
+      console.error('Error al enviar resultado:', err);
+    });
+}
+
+
+function restartQuiz(){
+  document.getElementById('brand-name-input').value='';
+  document.getElementById('start-btn').disabled=true;
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
