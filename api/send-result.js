@@ -18,6 +18,7 @@ export default async (req, res) => {
 
   const b = req.body && typeof req.body === 'object' ? req.body : {};
   const email = text(b.email, 254);
+  const first = text(b.firstName, 60);
   const brand = text(b.brandName, 80) || 'tu marca';
   const arch = b.primaryArchetype;
   const pdf = typeof b.pdfBase64 === 'string' ? b.pdfBase64 : '';
@@ -33,7 +34,7 @@ export default async (req, res) => {
   <p style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#2642FF;margin:0 0 16px">Blumaa · Quiz de Arquetipos</p>
   <h1 style="font-size:26px;line-height:1.2;margin:0 0 8px;color:#452925">${esc(nombre)}</h1>
   ${tagline ? `<p style="font-style:italic;margin:0 0 20px">${esc(tagline)}</p>` : ''}
-  <p style="line-height:1.6">Hola, aquí está el resultado de <strong>${esc(brand)}</strong>. Adjuntamos el PDF completo con tu arquetipo principal, tu arquetipo secundario y la guía de voz y contenido.</p>
+  <p style="line-height:1.6">Hola${first ? ` ${esc(first)}` : ''}, aquí está el resultado de <strong>${esc(brand)}</strong>. Adjuntamos el PDF completo con tu arquetipo principal, tu arquetipo secundario y la guía de voz y contenido.</p>
   <p style="line-height:1.6">¿Quieres bajarlo a tu marca? Responde este correo o escríbenos a <a href="mailto:hello@blumaagrowth.com" style="color:#2642FF">hello@blumaagrowth.com</a>.</p>
   <p style="font-size:12px;color:#6B6460;margin-top:28px">@blumaa_branding</p>
 </div>`;
@@ -49,7 +50,7 @@ export default async (req, res) => {
       reply_to: 'hello@blumaagrowth.com',
       subject: `Tu arquetipo de marca: ${NOMBRES[arch]}`,
       html,
-      text: `${nombre}\n\nHola, aquí está el resultado de ${brand}. Adjuntamos el PDF completo.\n\nhello@blumaagrowth.com`,
+      text: `${nombre}\n\nHola${first ? ` ${first}` : ''}, aquí está el resultado de ${brand}. Adjuntamos el PDF completo.\n\nhello@blumaagrowth.com`,
       attachments: [{ filename: `resultado-arquetipo-${brand.replace(/[^\w-]+/g, '-').slice(0, 40) || 'blumaa'}.pdf`, content: pdf }],
     }),
   });
