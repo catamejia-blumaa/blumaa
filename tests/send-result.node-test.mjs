@@ -10,7 +10,7 @@ const call = async (body, headers = {}) => {
   await handler({ method: 'POST', headers: { host: 'quiz.test', ...headers }, body }, res);
   return out;
 };
-const ok = { email: 'a@b.co', brandName: 'Bloom <b>', primaryArchetype: 'Sage', pdfBase64: PDF };
+const ok = { email: 'a@b.co', firstName: 'Ana <i>', brandName: 'Bloom <b>', primaryArchetype: 'Sage', pdfBase64: PDF };
 
 test('envía a Resend con adjunto, bcc y marca escapada', async () => {
   process.env.RESEND_API_KEY = 'k';
@@ -25,6 +25,7 @@ test('envía a Resend con adjunto, bcc y marca escapada', async () => {
   assert.equal(body.attachments[0].content, PDF);
   assert.ok(body.html.includes('Bloom &lt;b&gt;') && !body.html.includes('<b>Bloom'));
   assert.ok(body.subject.includes('El Sabio'));
+  assert.ok(body.html.includes('Hola Ana &lt;i&gt;, aquí') && body.text.includes('Hola Ana <i>, aquí'));
 });
 
 test('rechaza correo inválido, arquetipo falso y PDF falso', async () => {

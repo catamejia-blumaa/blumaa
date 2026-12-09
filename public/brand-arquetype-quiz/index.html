@@ -255,6 +255,7 @@
     outline: none;
     transition: border-color 0.15s;
   }
+  .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .brand-input:focus { border-color: var(--blue); background: #fff; }
   .brand-input::placeholder { color: var(--muted); font-style: italic; }
   .intro-tip {
@@ -477,7 +478,17 @@
     <img class="intro-star-svg" src="data:image/png;base64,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" alt="">
     <div class="intro-title">Toda marca tiene un alma.<br>Vamos a encontrar la tuya.</div>
     <div class="intro-sub">Las marcas que perduran saben exactamente quiénes son. Eso siempre se descubre. Este quiz te hace 24 preguntas para ayudarte a encontrar esa respuesta. No hay opciones correctas ni incorrectas. Solo hay honestidad. (Y eso, curiosamente, siempre es suficiente.)</div>
-    <span class="brand-input-label">¿Cómo se llama tu marca?</span>
+    <div class="name-row">
+      <div>
+        <span class="brand-input-label">Tu nombre</span>
+        <input class="brand-input" id="first-name-input" type="text" placeholder="ej. Ana" autocomplete="given-name"/>
+      </div>
+      <div>
+        <span class="brand-input-label">Tu apellido</span>
+        <input class="brand-input" id="last-name-input" type="text" placeholder="ej. Pérez" autocomplete="family-name"/>
+      </div>
+    </div>
+    <span class="brand-input-label" style="margin-top:1.25rem">¿Cómo se llama tu marca?</span>
     <input class="brand-input" id="brand-name-input" type="text" placeholder="ej. Bloom Studio" autocomplete="off"/>
     <div class="intro-name-hint">Si todavía no tiene nombre, no pasa nada. Puedes usar tu nombre propio, el de tu proyecto, o lo que quieras.</div>
     <span class="brand-input-label" style="margin-top:1.25rem">¿Cuál es tu correo electrónico?</span>
@@ -544,7 +555,7 @@
 var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYSTmc3Da9JFYfxyQOBMLmZ-QBtB8yf6J425XZKZ27f5hMVAb2I3qzjvR1_IAzUG8/exec';
 // ============================================================
 
-var brandName='', userEmail='', currentQ=0, answers=[], topArchetype='', startTime=null, lastResultPayload=null;
+var firstName='', lastName='', brandName='', userEmail='', currentQ=0, answers=[], topArchetype='', startTime=null, lastResultPayload=null;
 var archetypes=['Innocent','Sage','Explorer','Outlaw','Magician','Hero','Lover','Jester','Everyman','Caregiver','Ruler','Creator'];
 
 var archetypeNombreEs={
@@ -1029,10 +1040,20 @@ var descMap={
 
 function isValidEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
 function updateStartBtn(){
+  var first=document.getElementById('first-name-input').value.trim();
+  var last=document.getElementById('last-name-input').value.trim();
   var name=document.getElementById('brand-name-input').value.trim();
   var email=document.getElementById('email-input').value.trim();
-  document.getElementById('start-btn').disabled=name.length<2||!isValidEmail(email);
+  document.getElementById('start-btn').disabled=first.length<2||last.length<2||name.length<2||!isValidEmail(email);
 }
+document.getElementById('first-name-input').addEventListener('input',updateStartBtn);
+document.getElementById('last-name-input').addEventListener('input',updateStartBtn);
+document.getElementById('first-name-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter')document.getElementById('last-name-input').focus();
+});
+document.getElementById('last-name-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter')document.getElementById('brand-name-input').focus();
+});
 document.getElementById('brand-name-input').addEventListener('input',updateStartBtn);
 document.getElementById('email-input').addEventListener('input',updateStartBtn);
 document.getElementById('brand-name-input').addEventListener('keydown',function(e){
@@ -1043,6 +1064,8 @@ document.getElementById('email-input').addEventListener('keydown',function(e){
 });
 
 function startQuiz(){
+  firstName=document.getElementById('first-name-input').value.trim();
+  lastName=document.getElementById('last-name-input').value.trim();
   brandName=document.getElementById('brand-name-input').value.trim();
   userEmail=document.getElementById('email-input').value.trim();
   answers=new Array(questions.length).fill(null);
@@ -1124,6 +1147,8 @@ function computeAndSend(){
   var info=archetypeInfo[topArchetype];
   var payload={
     timestamp: new Date().toLocaleString('es-ES'),
+    firstName: firstName,
+    lastName: lastName,
     brandName: brandName,
     email: userEmail,
     primaryArchetype: topArchetype,
@@ -1619,7 +1644,7 @@ function sendResultEmail(){
     return fetch('/api/send-result', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({email:p.email, brandName:p.brandName, primaryArchetype:p.primaryArchetype, archetypeTagline:p.archetypeTagline, pdfBase64:pdf})
+      body: JSON.stringify({email:p.email, firstName:p.firstName, brandName:p.brandName, primaryArchetype:p.primaryArchetype, archetypeTagline:p.archetypeTagline, pdfBase64:pdf})
     });
   })
     .then(function(r){
